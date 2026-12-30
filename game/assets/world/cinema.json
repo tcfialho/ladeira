@@ -1,0 +1,17 @@
+{
+  "credit": "Poly Haven",
+  "license": "https://polyhaven.com/en/license",
+  "assets": {
+    "blinds": "https://polyhaven.com/a/blinds",
+    "kiara_interior": "https://polyhaven.com/a/kiara_interior",
+    "lythwood_lounge": "https://polyhaven.com/a/lythwood_lounge",
+    "lythwood_room": "https://polyhaven.com/a/lythwood_room",
+    "asphalt_floor": "https://polyhaven.com/a/asphalt_floor",
+    "concrete_floor_01": "https://polyhaven.com/a/concrete_floor_01",
+    "cracked_concrete": "https://polyhaven.com/a/cracked_concrete",
+    "forest_floor": "https://polyhaven.com/a/forest_floor",
+    "plastered_wall": "https://polyhaven.com/a/plastered_wall",
+    "brick_terracota": "https://polyhaven.com/a/brick_wall_006",
+    "reboco_descascado": "https://polyhaven.com/a/peeling_painted_wall"
+  }
+}

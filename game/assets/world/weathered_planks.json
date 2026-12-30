@@ -1,0 +1,31 @@
+{
+  "title": "Weathered Planks",
+  "url": "https://polyhaven.com/a/weathered_planks",
+  "license": "CC0",
+  "authors": [
+    "Dimitrios Savva",
+    "Dario Barresi"
+  ],
+  "files": {
+    "Diffuse": {
+      "size": 2385451,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_diff_2k.jpg",
+      "md5": "dd5f91445812117d216ed962c2607b7d"
+    },
+    "nor_gl": {
+      "size": 3184832,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_nor_gl_2k.jpg",
+      "md5": "db8ad9ad21c8de018e009f9c27c2a63d"
+    },
+    "Displacement": {
+      "size": 656603,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_disp_2k.jpg",
+      "md5": "6a887e9cd1e90dc294f5762ebb8e789b"
+    },
+    "Rough": {
+      "size": 989704,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/weathered_planks/weathered_planks_rough_2k.jpg",
+      "md5": "8aa6ccbfa605d3d91fae804a7a441db5"
+    }
+  }
+}

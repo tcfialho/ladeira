@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ladeira — RTX 4050
+Comment=Jogar em qualidade alta com a GPU dedicada
+Exec=/home/tcfialho/Ladeira-work/Jogar-RTX.mjs
+Path=/home/tcfialho/Ladeira-work
+Icon=applications-games
+Terminal=true
+Categories=Game;

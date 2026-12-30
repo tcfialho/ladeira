@@ -1,0 +1,26 @@
+# Local backups, candidates, and temporary work
+.temp/
+backups/
+candidates/
+
+# Visual captures, comparisons, and live state
+visual/
+comparacoes/
+live.json
+
+# Python / OS / editor / tool artifacts
+__pycache__/
+*.py[cod]
+*.log
+*.bak
+*.orig
+*~
+.DS_Store
+Thumbs.db
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key

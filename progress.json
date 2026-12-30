@@ -1,0 +1,1227 @@
+{
+  "status": "Concluído",
+  "summary": "Escada, contato lateral, reboco, corrimão e piloto. Intel RPL-P, Fluido 1080p, 445–490 m, teste de 3,2 s de 49 para 48 FPS. A manga ainda perde detalhe nas sombras.",
+  "updated_at": "30/12/2026 15:55 -0300",
+  "agents": [
+    {
+      "name": "Coordenação",
+      "role": "Organização e verificações",
+      "status": "Concluído",
+      "task": "Manter painel, baseline e registro dos resultados."
+    },
+    {
+      "name": "Cenário",
+      "role": "Materiais",
+      "status": "Pausado",
+      "task": "Piso e paredes aguardam comparação clara e referências."
+    },
+    {
+      "name": "Julgador",
+      "role": "Avaliação independente",
+      "status": "Concluído",
+      "task": "Revisou medições de desempenho, configuração gráfica e integração."
+    },
+    {
+      "name": "Integrador",
+      "role": "Integração",
+      "status": "Concluído",
+      "task": "Controle de quadros no desktop. Backup em backups/antes-fps."
+    },
+    {
+      "name": "Painel",
+      "role": "Interface de acompanhamento",
+      "status": "Concluído",
+      "task": "Página aberta; links de candidatas e explicação sobre atualização."
+    },
+    {
+      "name": "Câmera",
+      "role": "Visual e legibilidade",
+      "status": "Concluído",
+      "task": "Exposição de −0,21 para +0,06 EV. Combinação de 57% AgX com 43% da curva anterior. Mantidos os materiais do chão e das paredes, sombras de contato e movimento."
+    },
+    {
+      "name": "Organização",
+      "role": "Ferramentas locais",
+      "status": "Concluído",
+      "task": "Gestão local de cópias e registro de pareceres criada e testada."
+    },
+    {
+      "name": "Fachadas",
+      "role": "Detalhe visual",
+      "status": "REVIEW_REQUIRED",
+      "task": "Juiz não identificou ganho claro e apontou risco de manchas excessivas."
+    },
+    {
+      "name": "Avaliação",
+      "role": "Critérios e registro",
+      "status": "Concluído",
+      "task": "Registro de pareceres com evidências e critérios criado e testado."
+    },
+    {
+      "name": "Referências",
+      "role": "Pesquisa local",
+      "status": "Concluído",
+      "task": "Fotos reais não localizadas na busca local, que não foi exaustiva."
+    },
+    {
+      "name": "Estratégia",
+      "role": "Análise visual",
+      "status": "Concluído",
+      "task": "B recuperou luz quente nas fachadas."
+    },
+    {
+      "name": "Juiz estratégico",
+      "role": "Revisão após três tentativas",
+      "status": "Concluído",
+      "task": "Após tentativas sem aprovação, recomendou focar na legibilidade; não escalar modelo por ora."
+    },
+    {
+      "name": "Luz do piso",
+      "role": "Candidata visual",
+      "status": "REVIEW_REQUIRED",
+      "task": "Piso mais neutro, mas não comprovou ganho de legibilidade."
+    },
+    {
+      "name": "Poeira",
+      "role": "Legibilidade em movimento",
+      "status": "REVIEW_REQUIRED",
+      "task": "Candidata de poeira comparada; posições aleatórias impedem conclusão."
+    },
+    {
+      "name": "Regra estratégica",
+      "role": "Controle de tentativas",
+      "status": "Concluído",
+      "task": "Ferramenta de escalonamento após três avaliações sem aprovação criada."
+    },
+    {
+      "name": "Memória do projeto",
+      "role": "AGENTS.md",
+      "status": "Concluído",
+      "task": "AGENTS.md registra técnicas, regras dos agentes e retomada."
+    },
+    {
+      "name": "Cadernos",
+      "role": "Leitura de referências",
+      "status": "Concluído",
+      "task": "Leitura textual dos seis cadernos concluída; imagens não inspecionadas individualmente."
+    },
+    {
+      "name": "PBR real",
+      "role": "Materiais de fotogrametria",
+      "status": "REVIEW_REQUIRED",
+      "task": "Teste com tijolo CC0 não mostrou diferença suficiente no trecho avaliado."
+    },
+    {
+      "name": "Controles móveis",
+      "role": "Interação e guia",
+      "status": "Concluído",
+      "task": "Direcional visível, botões translúcidos e guia integrados; testados no Chromium."
+    },
+    {
+      "name": "PBR real",
+      "role": "Fotogrametria CC0",
+      "status": "REVIEW_REQUIRED",
+      "task": "Teste com tijolo CC0 não mostrou diferença suficiente no trecho avaliado."
+    },
+    {
+      "name": "Atualização automática",
+      "role": "Monitor local",
+      "status": "Concluído",
+      "task": "Monitor observa arquivos locais; painel exibe mudanças automaticamente."
+    },
+    {
+      "name": "Referências históricas",
+      "role": "Localizar fotos reais",
+      "status": "Concluído",
+      "task": "Não foram encontrados caminhos verificáveis para as fotos já usadas no Claude."
+    },
+    {
+      "name": "Mapeamento PBR",
+      "role": "Cenário e materiais",
+      "status": "Concluído",
+      "task": "Mapeados trechos candidatos para camada de tijolo; judge não identificou ganho claro."
+    },
+    {
+      "name": "Iluminação HDR",
+      "role": "Cenário e ambiente",
+      "status": "REVIEW_REQUIRED",
+      "task": "Ganho misto, sem vídeo/FPS; manter candidata isolada."
+    },
+    {
+      "name": "Retomada",
+      "role": "Contexto e prompt",
+      "status": "Concluído",
+      "task": "AGENTS.md atualizado e PROMPT-RETOMADA.md criado."
+    },
+    {
+      "name": "Juiz de ambiente",
+      "role": "Revisão visual",
+      "status": "Concluído",
+      "task": "PASS na candidata e na integração. Evidências em visual/ambiente."
+    },
+    {
+      "name": "Juiz de cenário e desempenho",
+      "role": "Revisão visual",
+      "status": "Concluído",
+      "task": "Comparou Intel e baía, incluindo movimento na escada."
+    },
+    {
+      "name": "Juiz de rastro",
+      "role": "Revisão visual",
+      "status": "Concluído",
+      "task": "Comparação antes e depois em movimento."
+    },
+    {
+      "name": "Juiz de voo",
+      "role": "Revisão visual",
+      "status": "Concluído",
+      "task": "Comparação antes e depois em movimento."
+    },
+    {
+      "name": "Juiz do modo Fluido",
+      "role": "Comparação visual",
+      "status": "Concluído",
+      "task": "Comparou Alta e Fluido com a mesma câmera."
+    },
+    {
+      "name": "Juiz de acabamento",
+      "role": "Revisão visual",
+      "status": "Concluído",
+      "task": "Comparou as cinco variações com o jogo atual"
+    },
+    {
+      "name": "Direção visual",
+      "role": "Revisão visual",
+      "status": "Concluído",
+      "task": "Revisou o critério de nitidez em movimento"
+    },
+    {
+      "name": "Juiz do litoral",
+      "role": "Revisão visual",
+      "status": "Concluído",
+      "task": "Comparação de fachadas, luz, céu e costa em cenas paradas e movimento."
+    },
+    {
+      "name": "Juiz de resolução nativa",
+      "role": "Revisão visual",
+      "status": "Concluído",
+      "task": "Comparou a candidata e a integração no beco, escada, largada, plantas e contraluz."
+    },
+    {
+      "name": "Juiz independente · Materiais e relevos",
+      "role": "Revisão",
+      "status": "Concluído",
+      "task": "Chapas onduladas, degraus desgastados, juntas das tábuas e asfalto irregular. 30 capturas idênticas à candidata aprovada."
+    },
+    {
+      "name": "Juiz independente · Piso de resolução no computador",
+      "role": "Revisão",
+      "status": "Concluído",
+      "task": "Resolução em Ajustes. Auto no computador com mínimo de 2.073.600 pixels, 1080p, 2K ou 4K. Pausa e retomada sem erros. FPS com o novo piso não medido."
+    },
+    {
+      "name": "Revisores da escadaria",
+      "role": "Revisão visual independente",
+      "status": "Concluído",
+      "task": "Comparação de materiais, piloto e integração. A primeira leitura de lacunas foi inconclusiva. Revisões seguintes com recortes menores."
+    }
+  ],
+  "reviews": [
+    {
+      "title": "Rugosidade das paredes",
+      "status": "REVIEW_REQUIRED",
+      "summary": "A diferença nas capturas não demonstrou melhora perceptível.",
+      "feedback": "Candidata preservada fora da versão jogável."
+    },
+    {
+      "title": "Variação do piso",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Desfoque e partículas impedem julgamento confiável do material.",
+      "feedback": "É necessário inspecionar o piso com clareza e comparar com referência."
+    },
+    {
+      "title": "Câmera",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Uma captura não demonstrou melhora de legibilidade ou realismo.",
+      "feedback": "A poeira varia entre capturas; falta avaliação em movimento."
+    },
+    {
+      "title": "Material isolado do piso",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Mesmo sem partículas e pós-processamento, a sombra impediu avaliar os degraus.",
+      "feedback": "Necessário trecho iluminado e referência; candidata segue separada."
+    },
+    {
+      "title": "Fachadas",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Manchas discretamente acentuadas sem ganho claro de realismo.",
+      "feedback": "Poeira encobre parte da parede; candidata não integrada."
+    },
+    {
+      "title": "Revisão estratégica após três tentativas",
+      "status": "REVIEW_REQUIRED",
+      "summary": "A limitação é a evidência e a legibilidade, não falta de potência do modelo.",
+      "feedback": "Mudar foco para poeira e trajetória; avaliar antes de integrar."
+    },
+    {
+      "title": "Luz do piso",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Piso mais neutro, mas poeira impede confirmar ganho de legibilidade.",
+      "feedback": "A candidata permanece isolada."
+    },
+    {
+      "title": "Poeira",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Degraus distantes mais visíveis, mas nuvem encobriu piso próximo.",
+      "feedback": "É preciso comparar sequências com aleatoriedade controlada."
+    },
+    {
+      "title": "Tijolo PBR escaneado",
+      "status": "REVIEW_REQUIRED",
+      "summary": "A textura não mostrou mudança perceptível no trecho avaliado.",
+      "feedback": "É preciso identificar uma superfície que use a camada substituída."
+    },
+    {
+      "title": "Controles móveis — candidata",
+      "status": "APROVADO",
+      "summary": "Multitoque sintético, pausa e teclado passaram no Chromium; falta teste físico.",
+      "feedback": "Integrador deve verificar a cena combinada antes de promover."
+    },
+    {
+      "title": "Controles móveis — versão integrada",
+      "status": "APROVADO",
+      "summary": "Quatro toques simulados, cancelamento, pausa, Start, guia e teclado passaram no Chromium sem erros.",
+      "feedback": "Aparelho físico ainda não testado."
+    },
+    {
+      "title": "Tijolo PBR — segundo trecho",
+      "status": "REVIEW_REQUIRED",
+      "summary": "A escala dos tijolos mudou, mas a melhora não foi demonstrada.",
+      "feedback": "Sem referência fotográfica e vídeo, manter candidata separada."
+    },
+    {
+      "title": "HDRI urbano",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Metal ganhou brilho; janela perdeu contraste e bicicleta clareou demais na sombra.",
+      "feedback": "Faltam vídeo e medição de FPS; manter candidata isolada."
+    },
+    {
+      "title": "combo_v1 — nitidez, poeira sutil, piso limpo e HDRI alinhado",
+      "status": "APROVADO",
+      "summary": "Ganho claro de nitidez/legibilidade, remoção da nuvem branca de poeira (95m/595m), HDRI alinhado em Y (envRot=[0,-0.0568,0]), movimento suave e 0 erros/avisos no Chromium desktop.",
+      "feedback": "Próxima rodada (combo_v2): (1) microgrão de concreto/asfalto em 95/120/595, (2) limpeza de faixas TROVÃO/paredes e faixa roxa na porta direita (595), (3) AO de contato e contraste sol quente × céu frio."
+    },
+    {
+      "title": "combo_v2 — microgrão, faixas 40m, barro 350m e luz sol×céu",
+      "status": "APROVADO",
+      "summary": "Eliminou o zigue-zague terra/musgo em 350m (3.0→7.0), restaurou faixas pintadas nos degraus em 40m via chroma gate (3.5→7.0), limpou concreto 95/120m (6.5) e asfalto 595m (6.0) com contraste sol quente × céu frio (6.5). 0 erros/avisos e envRot Y-only.",
+      "feedback": "Próxima rodada (combo_v3): (1) investigar padrão nublado nas barreiras TROVÃO em 120m fora de wLay==13, (2) detritos/pedriscos/ferrugem na junção barraco-piso (ref2-barraco-barro.png) e detalhe de reboco/tijolo, (3) suavizar manchas residuais de vertex bake no piso de 95/120m."
+    },
+    {
+      "title": "combo_v3 — barreiras TROVÃO 120m, concreto limpo e micro-trincas",
+      "status": "APROVADO",
+      "summary": "Limpou barreiras azul/vermelho TROVÃO em 120m (malha L14 saturada, 4.0→7.0), removeu manchas cinzas de aBake no piso 95/120m (6.5→8.0), reforçou micro-trincas/pátina e ferrugem de chapa. 0 erros/avisos, p50=0.6ms/p95=1.3ms (desktop Chromium).",
+      "feedback": "Lacunas residuais para eventual combo_v4: (1) agregado mais fino no asfalto/concreto e pedriscos/mato nas bordas (ref2), (2) rebote quente dourado em paredes sombreadas e contraste de vidro, (3) fio roxo residual mínimo na porta direita em 595m."
+    },
+    {
+      "title": "combo_v4 — polimento final (asfalto 595m, vidros e rebote quente)",
+      "status": "APROVADO",
+      "summary": "Micro-relevo e brilho rasante sutil no asfalto 595m (6.5→7.0), interiores de vidro mais profundos com Fresnel de céu e rebote quente sutil em alvenaria sombreada (7.0→7.2). Zero regressões, 0 erros/avisos, envRot Y-only.",
+      "feedback": "Fio roxo vertical tênue na porta escura direita em 595m segue apenas cosmético; campanha visual v0→v4 concluída com salto claro frente aos alvos D1/D2 e fotos reais."
+    },
+    {
+      "title": "pc_controls — legenda PC, botão Freio e marchas 1..7",
+      "status": "APROVADO",
+      "summary": "Legenda .pc-hints compacta/translúcida (inf-esq), botões .pc-actions (−, M4/7, +, FREIO) no inf-dir, 7 marchas reais em bike.js (Q/E, [ / ] e cliques). Mobile 420x746 100% preservado. 0 erros JS.",
+      "feedback": "Aprovado e integrado em game/ com backup em backups/antes-pc-controls/."
+    },
+    {
+      "title": "combo_v5 — Fachada-Velocidade.pdf, fio roxo eliminado e motion blur periférico",
+      "status": "APROVADO",
+      "summary": "Eliminou 100% o fio roxo em 595m (aBake magenta), adicionou POM leve (<14m), salas 3D virtuais + Fresnel em janelas, mistura reboco/tijolo por máscara, asfalto/barro/barreiras/céu refinados e motion blur periférico de action-cam (centro nítido). 0 erros/avisos.",
+      "feedback": "Integrado em game/ preservando os 5 arquivos de pc_controls. Backup em backups/antes-combo-v5/."
+    },
+    {
+      "title": "codex_v6 (revisão 3) — Julgador Codex",
+      "status": "APROVADO",
+      "summary": "Codex aprovou a revisão 3 com ganho nos 5 trechos (40m: 8,8 | 95m: 8,7 | 120m: 8,5 | 350m: 8,7 | 595m: 8,6 | média: 8,66 vs 8,16).",
+      "feedback": "Integrado em game/ com backup em backups/antes-codex-v6/. Desempenho móvel físico ainda REVIEW_REQUIRED."
+    },
+    {
+      "title": "Cinema • piso, minicalçadas e janelas",
+      "status": "APROVADO",
+      "summary": "PASS na revisão independente. A correção de luz nas escadas recuperou a pintura. Sem erro de JavaScript ou WebGL.",
+      "feedback": "Alto, 2688×1512 internos e saída 1280×720. Teclado, partida e pausa no desktop. Sem validação física de celular. Backup em backups/antes-cinema/game."
+    },
+    {
+      "title": "Piso e fachadas • relevo e materiais 2K",
+      "status": "APROVADO",
+      "summary": "PASS no Chromium desktop, saída 1280 × 720. Partida, deslocamento e pausa por teclado. Revisão das seis vistas e de seis quadros consecutivos em cada trecho de 95 e 595 m.",
+      "feedback": "Broken para juntas, Sparse para fragmentos, Clay para profundidade e Cal para desgaste. Tijolos mais saturados à direita da escadaria final. Backup em backups/antes-volume/game. Sem medição em celular físico."
+    },
+    {
+      "title": "Atmosfera • Light e Amber",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Mais névoa sem ganho claro de profundidade. Rodada inicial com falha de compilação descartada e refeita.",
+      "feedback": "Manter Clear."
+    },
+    {
+      "title": "Câmera e acabamento • Clear",
+      "status": "APROVADO",
+      "summary": "Seis cenas e 12 quadros em movimento no Chromium. Partida e pausa testadas. Intel RPL-P, qualidade alta, 2688 × 1512 internos, 16,4 FPS em 4 s. Diferença máxima registrada de 0,001% entre candidata e integração. Celular físico não verificado.",
+      "feedback": "Trecho 40 um pouco mais escuro, faixas ainda legíveis."
+    },
+    {
+      "title": "Luz • A e C",
+      "status": "REVIEW_REQUIRED",
+      "summary": "A ainda opaca, C amarela demais no concreto. Teste inicial com erro no shader descartado e refeito.",
+      "feedback": "B ficou mais próxima da iluminação original escolhida pelo jogador."
+    },
+    {
+      "title": "Luz de tarde • Fachadas ensolaradas",
+      "status": "APROVADO",
+      "summary": "Seis cenas e 12 quadros em movimento no Chromium. Partida e pausa testadas. Intel RPL-P, qualidade alta, 2688 × 1512 internos, 16,4 FPS em 4 s. Celular físico não verificado.",
+      "feedback": "Manter o dourado nas paredes e preservar juntas e minicalçadas."
+    },
+    {
+      "title": "Pré-passagem de profundidade na Intel",
+      "status": "REVIEW_REQUIRED",
+      "summary": "18,8 FPS na largada, diferenças de pixels e meta não atingida. Série interrompida pelo fechamento do navegador.",
+      "feedback": "Isolada em candidates/fps_intel. Mantidos os shaders originais."
+    },
+    {
+      "title": "Desempenho • RTX 4050",
+      "status": "APROVADO",
+      "summary": "RTX 4050, Chromium, 1268 × 902 e render interno 2663 × 1894. Três corridas de 9 s por configuração, 54,89 → 76,64 FPS (+39,6%). Verificação integrada de 77.3 FPS. Perfil alto sem cortes. Atalho local Jogar-RTX.mjs.",
+      "feedback": "1% mais lento em 50,94 FPS. Uma ocorrência acima de 33,33 ms nas três corridas B. Sem medição em tela cheia ou celular."
+    },
+    {
+      "title": "Pilotagem assistida",
+      "status": "APROVADO",
+      "summary": "Direção progressiva com prioridade ao piloto, freio dosado, marchas automáticas e salto por toque. Modo manual nos ajustes. Teclado, pausa e toque sintético aprovados no Chromium. Sem teste em celular físico.",
+      "feedback": "Simulação com correções simples em sete trechos, 30/60/120 Hz, 8 quedas antes e 1 depois em 21 testes."
+    },
+    {
+      "title": "Primeira proposta de ambiente",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Reflexos fortes na madeira e detritos muito claros.",
+      "feedback": "Brilho, névoa e desfoque reduzidos na finalista."
+    },
+    {
+      "title": "Vegetação ao vento, contraluz e madeira das rampas",
+      "status": "APROVADO",
+      "summary": "PASS antes e depois da integração. As quatro montagens coincidem. Testes de contato de ambas as rodas passaram.",
+      "feedback": "Intel RPL-P, high 2663×1894, 9 s por versão. Anterior 13,7 e integrada 15,8 FPS. Meta de 30 não atingida. RTX final e celular físico sem validação. Leve tom verde na rampa de 601 m."
+    },
+    {
+      "title": "Intel RPL-P em qualidade alta",
+      "status": "APROVADO",
+      "summary": "Três corridas por versão em 1268 × 902. De 15,81 a 35,76 FPS com supersampling menor e MSAA 4×. Suavização discreta de texturas finas.",
+      "feedback": "PASS na candidata e na versão jogável."
+    },
+    {
+      "title": "Baía e contraluz inicial",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Névoa excessiva a 595 m e muitas folhas em movimento.",
+      "feedback": "Reduzidas na finalista. A primeira proposta permanece em backups/antes-baia/proposta."
+    },
+    {
+      "title": "Vista costeira e escadas",
+      "status": "APROVADO",
+      "summary": "Baía panorâmica gerada, copas e sombras móveis, aves, avião, detritos e garrafas reativas em cinco escadarias. Intel RPL-P em 1268 × 902, média de 36.3 FPS em três corridas iniciais, com quedas abaixo de 30 FPS.",
+      "feedback": "PASS na candidata e na versão jogável."
+    },
+    {
+      "title": "Primeiro rastro e otimizações de GPU",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Amostragem adaptativa da névoa piorou a média, HDR compacto não mostrou ganho claro. Primeira reação discreta demais.",
+      "feedback": "Mantidas as amostras de luz e o HDR. A reação passou a incluir as laterais."
+    },
+    {
+      "title": "Deslocamento de ar nas laterais e desempenho Intel",
+      "status": "APROVADO",
+      "summary": "Plantas e detritos respondem à velocidade e à passagem das rodas. Intel RPL-P em 1268 × 902 nativos, alta com MSAA 4× e TAA. Média de 36,24 para 40,94 FPS em três corridas por versão. Há quedas abaixo de 30.",
+      "feedback": "PASS na candidata e integrada."
+    },
+    {
+      "title": "Movimento na baía e nas copas",
+      "status": "APROVADO",
+      "summary": "Dois petroleiros no panorama e revoadas ativadas pela aproximação. PASS nas sequências da largada e da trilha. Corrida final de nove segundos na Intel RPL-P, 40,97 FPS em 1268 × 902, qualidade alta.",
+      "feedback": "PASS na candidata e integrada."
+    },
+    {
+      "title": "Amostras interrompidas",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Uma aba ficou oculta e o Chromium saiu antes da quarta corrida. Não houve amostras válidas nessas tentativas.",
+      "feedback": "Medições repetidas na mesma GPU e janela."
+    },
+    {
+      "title": "Modo Fluido opcional na Intel",
+      "status": "APROVADO",
+      "summary": "Intel RPL-P a 1268 × 902. Primeira série de três corridas por modo, de 40,98 para 59,45 FPS. Pré-passe de profundidade e malhas à distância na versão final. Quatro trechos automatizados entre 57,5 e 60 FPS, sem garantia no percurso inteiro. Alta continua padrão. Fluido usa antisserrilhado temporal, sombras de 3072 e menos amostras de iluminação, com perda em contornos finos.",
+      "feedback": "PASS como alternativa à qualidade alta. Comparação em visual/sessenta/."
+    },
+    {
+      "title": "Shaders separados para piso e alvenaria",
+      "status": "REVIEW_REQUIRED",
+      "summary": "PASS visual. De 4778 a 4621 ms para 120 quadros com o mesmo roteiro em Alta, três amostras por versão, 582 a 621 m. Diferença de 157 ms abaixo de 2 desvios de 250 ms.",
+      "feedback": "Sem ganho comprovado, preservar fora de game. A primeira compilação inválida e medições em abas interrompidas não foram utilizadas. A série fluida com alteração na cadência de apresentação também foi excluída da estimativa."
+    },
+    {
+      "title": "Acabamento de câmera e contornos",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Cinco variações de pós-processamento avaliadas. Mantida a versão atual de Alta e Fluido. Comparação em visual/opticos/.",
+      "feedback": "Foco suavizou o guidão. Brilho, franja e suavização leve sem ganho convincente. A revisão estratégica priorizou fios, vegetação e nitidez em movimento. O segundo ajuste no Fluido ainda deixa serrilhado nas grades e folhas e apaga detalhe. Sem integração."
+    },
+    {
+      "title": "Nuvens em volume",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Oito amostras de densidade no céu. Sem ganho visual claro.",
+      "feedback": "Preservada a animação de nuvens anterior. Atmosfera e costa avaliadas separadamente."
+    },
+    {
+      "title": "Beco e litoral",
+      "status": "APROVADO",
+      "summary": "Luz refletida aproximada nas paredes, reboco ajustado à distância, interiores com queda de luz e perspectiva atmosférica na baía. Quatro trechos no Fluido, Intel RPL-P 1268 × 902, entre 57.5 e 60.0 FPS.",
+      "feedback": "PASS na candidata e na integração. Capturas comparáveis em visual/litoral. Piso um pouco mais escuro em 120 m."
+    },
+    {
+      "title": "Recuperação do histórico de Baía",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Nome reutilizado por engano no teste inicial. Candidata baia restaurada e conferida contra backups/antes-rastro/game.",
+      "feedback": "Backup antes-baia reconstruído a partir de candidates/intel e backups/antes-intel/progress.json. Sem hash anterior para verificar identidade exata."
+    },
+    {
+      "title": "Divisão das fachadas em painéis",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Chamadas de desenho chegaram a 2573 em contraluz e o agrupamento de oito painéis custou 64,26 ms.",
+      "feedback": "Ficou fora da integração. Primeira corrida com aba oculta descartada."
+    },
+    {
+      "title": "Alta nativa",
+      "status": "APROVADO",
+      "summary": "Alta em 1920 × 1080, Intel RPL-P. Três medições por versão com câmera fixa. Beco de 38,42 para 35,65 ms por quadro. Contraluz de 69,69 para 57,30 ms. Mesmos efeitos e MSAA 4×, escala 1,00.",
+      "feedback": "PASS visual. Distribuição aleatória da poeira mudou. Com partículas controladas, erro médio máximo por canal abaixo de 0,001 em 17 quadros."
+    },
+    {
+      "title": "Relevo de fachadas e pisos",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Inspeção dos 53 trechos e 5 tipos de piso nos dados da pista, 16 capturas e 12 regiões ampliáveis em visual/relevos30/. Nenhuma alteração na versão jogável.",
+      "feedback": "Em painéis verticais próximos elegíveis para triagem, 3392 de 4493 de tijolo e 2091 de 3486 de reboco recebem subdivisão extra. Priorizar reboco, rampas, degraus e chapas."
+    },
+    {
+      "title": "Porta e terra intermediárias",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Porta escura e relevo excessivo na terra.",
+      "feedback": "Porta excluída da ondulação e terra suavizada na versão escolhida."
+    },
+    {
+      "title": "Materiais e relevos",
+      "status": "APROVADO",
+      "summary": "Chapas onduladas, degraus desgastados, juntas das tábuas e asfalto irregular. 30 capturas idênticas à candidata aprovada.",
+      "feedback": "PASS após integração."
+    },
+    {
+      "title": "Piso de resolução no computador",
+      "status": "APROVADO",
+      "summary": "Resolução em Ajustes. Auto no computador com mínimo de 2.073.600 pixels, 1080p, 2K ou 4K. Pausa e retomada sem erros. FPS com o novo piso não medido.",
+      "feedback": "PASS após integração."
+    },
+    {
+      "title": "Primeiro concreto",
+      "status": "REVIEW_REQUIRED",
+      "summary": "Primeiro concreto",
+      "feedback": "Faixa verde contínua nas laterais."
+    },
+    {
+      "title": "Reboco e concreto",
+      "status": "APROVADO",
+      "summary": "Reboco e concreto",
+      "feedback": "7,5/10. Reduzir largura da fissura central."
+    },
+    {
+      "title": "Corrimão e quinas",
+      "status": "APROVADO",
+      "summary": "Corrimão e quinas",
+      "feedback": "8/10. Melhora de volume e contato."
+    },
+    {
+      "title": "Piloto e escada",
+      "status": "APROVADO",
+      "summary": "Piloto e escada",
+      "feedback": "PASS na integração. Seis quadros contínuos. Relevo do reboco ainda abaixo do alvo."
+    }
+  ],
+  "images": [
+    {
+      "title": "Escadaria",
+      "caption": "Escada, contato lateral, reboco, corrimão e piloto. Intel RPL-P, Fluido 1080p, 445–490 m, teste de 3,2 s de 49 para 48 FPS. A manga ainda perde detalhe nas sombras.",
+      "src": "../visual/ref31/integrada/445.png",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Rampas",
+      "caption": "Chapas onduladas, degraus desgastados, juntas das tábuas e asfalto irregular. 30 capturas idênticas à candidata aprovada.",
+      "src": "../visual/ondas30/integrada/851.png",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Contraluz em Alta",
+      "caption": "Alta em 1920 × 1080, Intel RPL-P. Três medições por versão com câmera fixa. Beco de 38,42 para 35,65 ms por quadro. Contraluz de 69,69 para 57,30 ms. Mesmos efeitos e MSAA 4×, escala 1,00.",
+      "src": "../visual/nativa30/altaIntegrada/595.png",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Costa e luz ambiente",
+      "src": "../visual/litoral/integradaCosta/24.png",
+      "caption": "Luz refletida aproximada nas paredes, reboco ajustado à distância, interiores com queda de luz e perspectiva atmosférica na baía. Quatro trechos no Fluido, Intel RPL-P 1268 × 902, entre 57.5 e 60.0 FPS.",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Modo Fluido opcional na Intel",
+      "src": "../visual/sessenta/final-perto.jpg",
+      "caption": "Intel RPL-P a 1268 × 902. Primeira série de três corridas por modo, de 40,98 para 59,45 FPS. Pré-passe de profundidade e malhas à distância na versão final. Quatro trechos automatizados entre 57,5 e 60 FPS, sem garantia no percurso inteiro. Alta continua padrão. Fluido usa antisserrilhado temporal, sombras de 3072 e menos amostras de iluminação, com perda em contornos finos.",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Movimento na baía e nas copas",
+      "src": "../visual/voo/integrada/5.png",
+      "caption": "Dois petroleiros no panorama e revoadas ativadas pela aproximação. PASS nas sequências da largada e da trilha. Corrida final de nove segundos na Intel RPL-P, 40,97 FPS em 1268 × 902, qualidade alta.",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Deslocamento de ar nas laterais e desempenho Intel",
+      "src": "../visual/rastro/integrada/planta12.png",
+      "caption": "Plantas e detritos respondem à velocidade e à passagem das rodas. Intel RPL-P em 1268 × 902 nativos, alta com MSAA 4× e TAA. Média de 36,24 para 40,94 FPS em três corridas por versão. Há quedas abaixo de 30.",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Vista costeira e escadas",
+      "src": "../visual/baia/integrada/40.png",
+      "caption": "Baía panorâmica gerada, copas e sombras móveis, aves, avião, detritos e garrafas reativas em cinco escadarias. Intel RPL-P em 1268 × 902, média de 36.3 FPS em três corridas iniciais, com quedas abaixo de 30 FPS.",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Intel RPL-P em qualidade alta",
+      "src": "../visual/intel/integrada/350.png",
+      "caption": "Três corridas por versão em 1268 × 902. De 15,81 a 35,76 FPS com supersampling menor e MSAA 4×. Suavização discreta de texturas finas.",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Vegetação ao vento, contraluz e madeira das rampas",
+      "src": "../visual/ambiente/integrada-deck.jpg",
+      "caption": "Original pré-cor, anterior e integrada",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Luz de tarde • Fachadas ensolaradas",
+      "src": "../visual/sol/integrada.jpg",
+      "caption": "Antes à esquerda e integrado à direita",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Câmera e acabamento • Clear",
+      "src": "../visual/optica/integrada.jpg",
+      "caption": "Antes à esquerda e integrado à direita",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Piso e fachadas • relevo e materiais 2K",
+      "src": "../visual/volume/integrada.jpg",
+      "caption": "Antes e depois aos 95, 595, 40, 120, 350 e 830 m.",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Cinema • piso, minicalçadas e janelas",
+      "src": "../visual/cinema/integrada.jpg",
+      "caption": "Antes e depois em 95, 595, 40, 120, 350 e 830 m.",
+      "status": "INTEGRADO"
+    },
+    {
+      "src": "../comparacoes/nuances-concreto-antes-depois.png",
+      "title": "Concreto 40/95/120m com nuances (asfalto 595m preservado)",
+      "caption": "Ajuste pedido pelo dono: devolver nuances tonais ao concreto sem perder o asfalto limpo de 595m.",
+      "status": "INTEGRADO"
+    },
+    {
+      "src": "../comparacoes/codex_v6-vs-v5.png",
+      "title": "codex_v6 aprovado pelo Codex — V5 × V6 (40–595m)",
+      "caption": "Bricks053 CC0 + POM real + nitidez restaurada + pisos secos/foscas.",
+      "status": "INTEGRADO"
+    },
+    {
+      "src": "../comparacoes/combo_v5-integrado-antes-depois.png",
+      "title": "combo_v5 integrado — ANTES (v4) × DEPOIS (game/ v5)",
+      "caption": "95m, 120m e 595m (fio roxo eliminado, Fachada-Velocidade.pdf e motion blur periférico). 0 erros JS, pc_controls preservado.",
+      "status": "INTEGRADO"
+    },
+    {
+      "src": "../comparacoes/pc_controls-integrado-desktop.png",
+      "title": "pc_controls integrado — Legenda PC, botão Freio e marchas (1280x720)",
+      "caption": "Exibido apenas no desktop (!input.touch). Mobile 420x746 preservado. 0 erros JS.",
+      "status": "INTEGRADO"
+    },
+    {
+      "src": "../comparacoes/evolucao-total-v0-v4.png",
+      "title": "Evolução total — BASE INICIAL × COMBO_V4 × D1/D2",
+      "caption": "Comparação ponta a ponta das quatro rodadas integradas em game/ contra os alvos fotorrealistas.",
+      "status": "INTEGRADO"
+    },
+    {
+      "src": "../comparacoes/combo_v4-integrado-antes-depois.png",
+      "title": "combo_v4 integrado — ANTES (v3) × DEPOIS (game/ v4)",
+      "caption": "Polimento final de asfalto (595m), vidros e rebote quente em paredes sombreadas (95m). 0 erros, envRot Y-only.",
+      "status": "INTEGRADO"
+    },
+    {
+      "src": "../comparacoes/combo_v3-integrado-antes-depois.png",
+      "title": "combo_v3 integrado — ANTES (v2) × DEPOIS (game/ v3)",
+      "caption": "40m, 95m, 120m (barreiras TROVÃO limpas), 350m e 595m via readback WebGL direto (0 erros, envRot Y-only).",
+      "status": "INTEGRADO"
+    },
+    {
+      "src": "../comparacoes/combo_v2-integrado-antes-depois.png",
+      "title": "combo_v2 integrado — ANTES (v1) × DEPOIS (game/ v2)",
+      "caption": "40m (degraus pintados), 95m (beco limpo), 350m (barro sem zigue-zague), 595m (asfalto + luz sol×céu). 0 erros, envRot Y-only.",
+      "status": "INTEGRADO"
+    },
+    {
+      "src": "../comparacoes/refs-tratadas.png",
+      "title": "Referências reais restauradas (4K, sem UI)",
+      "caption": "Fotos reais enviadas pelo usuário e restauradas para guiar chão, emenda barraco×barro e escada.",
+      "status": "Referência"
+    },
+    {
+      "src": "../comparacoes/combo_v1-integrado-antes-depois.png",
+      "title": "combo_v1 integrado — ANTES × DEPOIS (95m e 595m)",
+      "caption": "Versão jogável em game/ após integração dos 7 arquivos aprovados (0 erros de console, envRot Y-only).",
+      "status": "INTEGRADO"
+    },
+    {
+      "src": "../comparacoes/alvos-fotorrealismo.png",
+      "title": "Alvos fotorrealistas — ATUAL × D1 Bodycam × D2 Forza/GTA6",
+      "caption": "Campanha game-visual-loop aguardando sua validação de direção (D1 ou D2).",
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "src": "../comparacoes/baseline-95-fixo.png",
+      "title": "Baseline — 95 metros",
+      "caption": "Versão jogável, qualidade alta, viewport fixo.",
+      "status": "Baseline"
+    },
+    {
+      "src": "../comparacoes/chao-95-fixo.png",
+      "title": "Candidata de piso",
+      "caption": "Variação do chão, ainda sem aprovação.",
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "src": "../comparacoes/camera-95-fixo.png",
+      "title": "Candidata de câmera",
+      "caption": "Limite de desfoque reduzido; julgamento pendente.",
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "src": "../comparacoes/baseline-95-material.png",
+      "title": "Baseline — inspeção de material",
+      "caption": "Sem partículas e pós-processamento; sombra limita avaliação.",
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "src": "../comparacoes/chao-95-material.png",
+      "title": "Candidata — inspeção de material",
+      "caption": "Mesma posição e parâmetros do quadro anterior.",
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "src": "../comparacoes/fachadas-95-fixo.png",
+      "title": "Candidata de fachadas",
+      "caption": "Comparação no mesmo trecho e enquadramento da baseline.",
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "src": "../comparacoes/luz_piso-95-fixo.png",
+      "title": "Candidata — luz do piso",
+      "caption": "Teste de luz indireta no mesmo trecho da baseline.",
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "src": "../comparacoes/poeira-95-fixo.png",
+      "title": "Candidata — poeira",
+      "caption": "Uma captura; nuvens variam entre execuções.",
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "src": "../comparacoes/pbr_real-95-fixo.png",
+      "title": "Candidata — textura PBR real",
+      "caption": "Tijolo escaneado CC0, em avaliação independente.",
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "src": "../comparacoes/pbr_real-120-fixo.png",
+      "title": "Tijolo PBR — 120 metros",
+      "caption": "Textura de tijolo escaneado; diferença sem ganho comprovado.",
+      "status": "REVIEW_REQUIRED"
+    },
+    {
+      "src": "../comparacoes/hdr_urbano-95-fixo.png",
+      "title": "Candidata — HDRI urbano",
+      "caption": "Reflexos em avaliação; imagem não foi aprovada.",
+      "status": "REVIEW_REQUIRED"
+    }
+  ],
+  "candidates": [
+    {
+      "name": "Paredes úmidas",
+      "status": "REVIEW_REQUIRED",
+      "description": "Rugosidade; benefício ainda não demonstrado.",
+      "path": "../candidates/cenario/"
+    },
+    {
+      "name": "Piso",
+      "status": "REVIEW_REQUIRED",
+      "description": "Menos manchas; comparação limitada por sombra e desfoque.",
+      "path": "../candidates/chao/"
+    },
+    {
+      "name": "Câmera",
+      "status": "REVIEW_REQUIRED",
+      "description": "Menor limite de desfoque; falta evidência de melhora.",
+      "path": "../candidates/camera/"
+    },
+    {
+      "name": "Fachadas",
+      "status": "REVIEW_REQUIRED",
+      "description": "Variação e marcas de chuva em paredes.",
+      "path": "../candidates/fachadas/"
+    },
+    {
+      "name": "Luz do piso",
+      "status": "REVIEW_REQUIRED",
+      "description": "Ajuste de saturação da luz indireta, sem modificar paredes.",
+      "path": "../candidates/luz_piso/"
+    },
+    {
+      "name": "Poeira",
+      "status": "REVIEW_REQUIRED",
+      "description": "Reduz intensidade de nuvens; exige comparação em movimento.",
+      "path": "../candidates/poeira/"
+    },
+    {
+      "name": "Tijolo PBR real",
+      "status": "REVIEW_REQUIRED",
+      "description": "Camada de tijolo escaneado CC0 sem mudar camadas vizinhas.",
+      "path": "../candidates/pbr_real/"
+    },
+    {
+      "name": "Controles móveis",
+      "status": "APROVADO",
+      "description": "Direcional translúcido, botões e guia para toque.",
+      "path": "../candidates/controles/"
+    },
+    {
+      "name": "HDRI urbano",
+      "status": "REVIEW_REQUIRED",
+      "description": "Ambiente HDR CC0; ganho visual misto.",
+      "path": "../candidates/hdr_urbano/"
+    },
+    {
+      "name": "combo_v1",
+      "status": "INTEGRADO",
+      "description": "Combinação aprovada: nitidez_lente + piso_limpo + hdri_corrigido (envRot Y-only) + poeira_sutil.",
+      "path": "../candidates/combo_v1/"
+    },
+    {
+      "name": "combo_v2",
+      "status": "INTEGRADO",
+      "description": "Microgrão de concreto/asfalto, AO de contato orgânico, blend terra/musgo 350m, chroma gate nas faixas 40m e sol quente × céu frio.",
+      "path": "../candidates/combo_v2/"
+    },
+    {
+      "name": "combo_v3",
+      "status": "INTEGRADO",
+      "description": "Correção das barreiras TROVÃO (L14 fosco), achatamento de aBake em pisos horizontais (95/120m), micro-trincas e pátina de chapa/tijolo.",
+      "path": "../candidates/combo_v3/"
+    },
+    {
+      "name": "combo_v4",
+      "status": "INTEGRADO",
+      "description": "Polimento final: micro-relevo/brilho rasante no asfalto 595m, Fresnel em vidros e rebote quente sutil em paredes sombreadas.",
+      "path": "../candidates/combo_v4/"
+    },
+    {
+      "name": "pc_controls",
+      "status": "INTEGRADO",
+      "description": "Sistema real de 7 marchas (bike.js), atalhos Q/E e legenda PC + botões Freio/Marchas desktop.",
+      "path": "../candidates/pc_controls/"
+    },
+    {
+      "name": "combo_v5",
+      "status": "INTEGRADO",
+      "description": "POM leve, salas 3D + Fresnel em janelas, mistura reboco/tijolo, eliminação do fio roxo em 595m e motion blur periférico calibrado.",
+      "path": "../candidates/combo_v5/"
+    },
+    {
+      "name": "codex_v6 (PBR + POM real)",
+      "status": "INTEGRADO",
+      "description": "Bricks053 CC0 em L0/L12 com uHgt real + POM 6+2 + textureGrad + nitidez da lente restaurada.",
+      "path": "../candidates/codex_v6/"
+    },
+    {
+      "name": "Câmera e acabamento • Clear",
+      "status": "INTEGRADO",
+      "description": "17 técnicas combinadas. AgX e LUT 3D, controle de exposição, oclusão ambiente, antisserrilhamento temporal e movimento por peça em HDR. Paredes do beco e minicalçadas preservadas.",
+      "path": "../candidates/optica/"
+    },
+    {
+      "name": "Luz de tarde • Fachadas ensolaradas",
+      "status": "INTEGRADO",
+      "description": "Exposição de −0,21 para +0,06 EV. Combinação de 57% AgX com 43% da curva anterior. Mantidos os materiais do chão e das paredes, sombras de contato e movimento.",
+      "path": "../candidates/sol/"
+    },
+    {
+      "name": "Desempenho • RTX 4050",
+      "status": "INTEGRADO",
+      "description": "RTX 4050, Chromium, 1268 × 902 e render interno 2663 × 1894. Três corridas de 9 s por configuração, 54,89 → 76,64 FPS (+39,6%). Verificação integrada de 77.3 FPS. Perfil alto sem cortes. Atalho local Jogar-RTX.mjs.",
+      "path": "../candidates/fps/"
+    },
+    {
+      "name": "Pilotagem assistida",
+      "status": "INTEGRADO",
+      "description": "Direção progressiva com prioridade ao piloto, freio dosado, marchas automáticas e salto por toque. Modo manual nos ajustes. Teclado, pausa e toque sintético aprovados no Chromium. Sem teste em celular físico.",
+      "path": "../candidates/pilotagem/"
+    },
+    {
+      "name": "vento",
+      "status": "INTEGRADO",
+      "description": "Folhas com relevo e luz transmitida, mosquitos e percevejos próximos das plantas, névoa móvel, piso e rampas renovados. Poeira ao raspar o guidão ou as rodas.",
+      "path": "../candidates/vento/"
+    },
+    {
+      "name": "intel",
+      "status": "INTEGRADO",
+      "description": "Três corridas por versão em 1268 × 902. De 15,81 a 35,76 FPS com supersampling menor e MSAA 4×. Suavização discreta de texturas finas.",
+      "path": "../candidates/intel/"
+    },
+    {
+      "name": "baia",
+      "status": "INTEGRADO",
+      "description": "Baía panorâmica gerada, copas e sombras móveis, aves, avião, detritos e garrafas reativas em cinco escadarias. Intel RPL-P em 1268 × 902, média de 36.3 FPS em três corridas iniciais, com quedas abaixo de 30 FPS.",
+      "path": "../candidates/baia/"
+    },
+    {
+      "name": "rastro",
+      "status": "INTEGRADO",
+      "description": "Plantas e detritos respondem à velocidade e à passagem das rodas. Intel RPL-P em 1268 × 902 nativos, alta com MSAA 4× e TAA. Média de 36,24 para 40,94 FPS em três corridas por versão. Há quedas abaixo de 30.",
+      "path": "../candidates/rastro/"
+    },
+    {
+      "name": "voo",
+      "status": "INTEGRADO",
+      "description": "Dois petroleiros no panorama e revoadas ativadas pela aproximação. PASS nas sequências da largada e da trilha. Corrida final de nove segundos na Intel RPL-P, 40,97 FPS em 1268 × 902, qualidade alta.",
+      "path": "../candidates/voo/"
+    },
+    {
+      "name": "trechos",
+      "status": "INTEGRADO",
+      "description": "Intel RPL-P a 1268 × 902. Primeira série de três corridas por modo, de 40,98 para 59,45 FPS. Pré-passe de profundidade e malhas à distância na versão final. Quatro trechos automatizados entre 57,5 e 60 FPS, sem garantia no percurso inteiro. Alta continua padrão. Fluido usa antisserrilhado temporal, sombras de 3072 e menos amostras de iluminação, com perda em contornos finos.",
+      "path": "../candidates/trechos/?q=high&fluido=1"
+    },
+    {
+      "name": "materiais",
+      "status": "REVIEW_REQUIRED",
+      "description": "Shaders especializados com as mesmas texturas. Ganho dentro do ruído.",
+      "path": "../candidates/materiais/"
+    },
+    {
+      "name": "opticos",
+      "status": "REVIEW_REQUIRED",
+      "description": "Contornos, foco, brilho seletivo e aberração cromática",
+      "path": "../candidates/opticos/?q=high&fluido=1"
+    },
+    {
+      "name": "acabamento",
+      "status": "REVIEW_REQUIRED",
+      "description": "Segundo ajuste de contornos no Fluido",
+      "path": "../candidates/acabamento/?q=high&fluido=1"
+    },
+    {
+      "name": "litoral",
+      "status": "APROVADO",
+      "description": "Fachadas, interiores e luz indireta",
+      "path": "../candidates/litoral/?q=high&fluido=1"
+    },
+    {
+      "name": "litoral-ar",
+      "status": "REVIEW_REQUIRED",
+      "description": "Experimento de nuvens em volume e costa",
+      "path": "../candidates/litoral-ar/?q=high&fluido=1"
+    },
+    {
+      "name": "litoral-final",
+      "status": "INTEGRADO",
+      "description": "Luz refletida aproximada nas paredes, reboco ajustado à distância, interiores com queda de luz e perspectiva atmosférica na baía. Quatro trechos no Fluido, Intel RPL-P 1268 × 902, entre 57.5 e 60.0 FPS.",
+      "path": "../candidates/litoral-final/?q=high&fluido=1"
+    },
+    {
+      "name": "nativa30-final",
+      "description": "Alta em 1920 × 1080, Intel RPL-P. Três medições por versão com câmera fixa. Beco de 38,42 para 35,65 ms por quadro. Contraluz de 69,69 para 57,30 ms. Mesmos efeitos e MSAA 4×, escala 1,00.",
+      "status": "INTEGRADO",
+      "path": "../candidates/nativa30-final/?q=high"
+    },
+    {
+      "name": "ondas30-escolha",
+      "description": "Chapas onduladas, degraus desgastados, juntas das tábuas e asfalto irregular. 30 capturas idênticas à candidata aprovada.",
+      "status": "INTEGRADO",
+      "path": "../candidates/ondas30-escolha/?q=high"
+    },
+    {
+      "name": "piso1080",
+      "description": "Resolução em Ajustes. Auto no computador com mínimo de 2.073.600 pixels, 1080p, 2K ou 4K. Pausa e retomada sem erros. FPS com o novo piso não medido.",
+      "status": "INTEGRADO",
+      "path": "../candidates/piso1080/?q=high"
+    },
+    {
+      "name": "ref31",
+      "description": "Primeiro concreto",
+      "status": "REVIEW_REQUIRED",
+      "path": "../candidates/ref31/?q=high&fluido=1"
+    },
+    {
+      "name": "ref31b",
+      "description": "Reboco e concreto",
+      "status": "APROVADO",
+      "path": "../candidates/ref31b/?q=high&fluido=1"
+    },
+    {
+      "name": "ref31c",
+      "description": "Corrimão e quinas",
+      "status": "APROVADO",
+      "path": "../candidates/ref31c/?q=high&fluido=1"
+    },
+    {
+      "name": "ref31d",
+      "description": "Piloto e escada",
+      "status": "INTEGRADO",
+      "path": "../candidates/ref31d/?q=high&fluido=1"
+    }
+  ],
+  "integrations": [
+    {
+      "title": "Controles móveis visíveis e guia",
+      "description": "O direcional antes aparecia apenas durante o toque; agora fica visível e translúcido. A tela inicial e a pausa também mostram instruções.",
+      "before": "../comparacoes/controles-antes.png",
+      "after": "../comparacoes/controles-depois.png",
+      "date": "28/12/2026 14:17 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "combo_v1 (nitidez, poeira sutil, piso limpo, HDRI alinhado)",
+      "description": "Integrados 7 arquivos aprovados em game/ com backup em backups/antes-combo-v1/. Controles móveis/PC intactos (src/core/input.js, src/game/index.js, src/game/style.css). Verificado em Chromium desktop (1280x720 e 420x746): 0 erros, envRot=[0,-0.056789,0].",
+      "before": "../comparacoes/combo_v1-antes-95.png",
+      "after": "../comparacoes/combo_v1-depois-95.png",
+      "date": "28/12/2026 14:42 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "combo_v2 (barro 350m, faixas 40m, concreto/asfalto, sol×céu)",
+      "description": "Integrados 2 arquivos aprovados (src/world/material.js e src/world/index.js) em game/ com backup em backups/antes-combo-v2/. Controles móveis/PC intactos. Verificado no Chromium desktop (1280x720 e 420x746): 0 erros, 0 avisos, envRot=[0,-0.056789,0].",
+      "before": "../comparacoes/combo_v2-antes-350.png",
+      "after": "../comparacoes/combo_v2-depois-350.png",
+      "date": "28/12/2026 15:00 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "combo_v3 (barreiras TROVÃO, concreto 95/120m, micro-trincas)",
+      "description": "Integrado 1 arquivo aprovado (src/world/material.js) em game/ com backup em backups/antes-combo-v3/. Controles móveis/PC intactos. Verificado no Chromium desktop (1280x720 e 420x746): 0 erros, 0 avisos, envRot=[0,-0.056789,0].",
+      "before": "../comparacoes/combo_v3-antes-120.png",
+      "after": "../comparacoes/combo_v3-depois-120.png",
+      "date": "28/12/2026 15:25 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "combo_v4 (polimento final: asfalto 595m, vidros e rebote quente)",
+      "description": "Integrado 1 arquivo aprovado (src/world/material.js) em game/ com backup em backups/antes-combo-v4/. Controles móveis/PC intactos. Verificado no Chromium desktop (1280x720 e 420x746): 0 erros, 0 avisos, envRot=[0,-0.056789,0].",
+      "before": "../comparacoes/combo_v4-antes-595.png",
+      "after": "../comparacoes/combo_v4-depois-595.png",
+      "date": "28/12/2026 15:36 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "pc_controls (legenda PC, botão Freio e 7 marchas)",
+      "description": "Integrados 5 arquivos aprovados (src/core/{bike,input,main}.js, src/game/{index.js,style.css}) em game/ com backup em backups/antes-pc-controls/. Mobile 420x746 intacto. 0 erros JS.",
+      "before": "../comparacoes/pc_controls-mobile.png",
+      "after": "../comparacoes/pc_controls-integrado-desktop.png",
+      "date": "28/12/2026 18:15 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "combo_v5 (Fachada-Velocidade.pdf, fio roxo 595m, motion blur periférico)",
+      "description": "Integrados 4 arquivos aprovados (src/world/{material,sky}.js, src/lens/{index,shaders}.js) em game/ com backup em backups/antes-combo-v5/, preservando os 5 arquivos de pc_controls. Verificado desktop 1280x720 + mobile 420x746: 0 erros JS, envRot=[0,-0.056789,0].",
+      "before": "../comparacoes/combo_v5-antes-595.png",
+      "after": "../comparacoes/combo_v5-depois-595.png",
+      "date": "28/12/2026 18:25 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "codex_v6 — Bricks053 CC0 + POM real (uHgt) + nitidez restaurada",
+      "description": "Aprovado pelo Codex (8,16 -> 8,66/10, +0,50, ganho em todos os 5 trechos). Tijolo Bricks053 CC0 com altura real (uHgt + textureGrad), concreto L3 e asfalto L15 secos/foscas preservados, maxBlur 0.008, dobras foscas nas barreiras 120m e Fresnel pelo PMREM.",
+      "before": "../comparacoes/codex_v6-antes-95.png",
+      "after": "../comparacoes/codex_v6-depois-95.png",
+      "date": "28/12/2026 19:40 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Cinema • piso, minicalçadas e janelas",
+      "description": "Concreto com terra nas juntas, asfalto granulado, minicalçadas em 3D e interiores com paralaxe. Luz de fim de tarde. Seis trechos e duas sequências revisados no Chromium em qualidade alta.",
+      "date": "28/12/2026 22:30 -03",
+      "status": "INTEGRADO",
+      "before": "../visual/cinema/original/95.png",
+      "after": "../visual/cinema/integrada/95.png"
+    },
+    {
+      "title": "Piso e fachadas • relevo e materiais 2K",
+      "description": "Relevo geométrico no concreto, asfalto e fachadas próximas. Remendos da pista, fragmentos nas bordas, tijolos, reboco e esquadrias. Minicalçadas e física preservadas.",
+      "date": "28/12/2026 22:47 -03",
+      "status": "INTEGRADO",
+      "before": "../visual/volume/base/595.png",
+      "after": "../visual/volume/integrada/595.png"
+    },
+    {
+      "title": "Beco 95 m • paredes e piso",
+      "description": "Beco 95 m com acabamento anterior das paredes e piso novo. Demais fachadas preservadas fora do beco.",
+      "before": "../visual/volume/integrada/95.png",
+      "after": "../visual/beco/integrada/95.png",
+      "date": "29/12/2026 06:48 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Câmera e acabamento • Clear",
+      "description": "17 técnicas combinadas. AgX e LUT 3D, controle de exposição, oclusão ambiente, antisserrilhamento temporal e movimento por peça em HDR. Paredes do beco e minicalçadas preservadas.",
+      "before": "../visual/optica/base/95.png",
+      "after": "../visual/optica/integrada/95.png",
+      "date": "29/12/2026 11:37 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Luz de tarde • Fachadas ensolaradas",
+      "description": "Exposição de −0,21 para +0,06 EV. Combinação de 57% AgX com 43% da curva anterior. Mantidos os materiais do chão e das paredes, sombras de contato e movimento.",
+      "before": "../visual/sol/base/595.png",
+      "after": "../visual/sol/integrada/595.png",
+      "date": "29/12/2026 11:46 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Desempenho • RTX 4050",
+      "description": "RTX 4050, Chromium, 1268 × 902 e render interno 2663 × 1894. Três corridas de 9 s por configuração, 54,89 → 76,64 FPS (+39,6%). Verificação integrada de 77.3 FPS. Perfil alto sem cortes. Atalho local Jogar-RTX.mjs.",
+      "before": "../visual/fps/antes/95.png",
+      "after": "../visual/fps/depois/95.png",
+      "date": "29/12/2026 11:55 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Pilotagem assistida",
+      "description": "Direção progressiva com prioridade ao piloto, freio dosado, marchas automáticas e salto por toque. Modo manual nos ajustes. Teclado, pausa e toque sintético aprovados no Chromium. Sem teste em celular físico.",
+      "before": "../visual/pilotagem/antes/menu.jpg",
+      "after": "../visual/pilotagem/integrada/menu.jpg",
+      "date": "29/12/2026 12:11 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Vegetação ao vento, contraluz e madeira das rampas",
+      "description": "Folhas com relevo e luz transmitida, mosquitos e percevejos próximos das plantas, névoa móvel, piso e rampas renovados. Poeira ao raspar o guidão ou as rodas.",
+      "before": "../visual/ambiente/atual/601.png",
+      "after": "../visual/ambiente/integrada/601.png",
+      "date": "29/12/2026 12:23 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Intel RPL-P em qualidade alta",
+      "description": "Três corridas por versão em 1268 × 902. De 15,81 a 35,76 FPS com supersampling menor e MSAA 4×. Suavização discreta de texturas finas.",
+      "before": "../visual/ambiente/integrada/350.png",
+      "after": "../visual/intel/integrada/350.png",
+      "date": "29/12/2026 17:01 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Vista costeira e escadas",
+      "description": "Baía panorâmica gerada, copas e sombras móveis, aves, avião, detritos e garrafas reativas em cinco escadarias. Intel RPL-P em 1268 × 902, média de 36.3 FPS em três corridas iniciais, com quedas abaixo de 30 FPS.",
+      "before": "../visual/intel/integrada/40.png",
+      "after": "../visual/baia/integrada/40.png",
+      "date": "29/12/2026 17:01 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Deslocamento de ar nas laterais e desempenho Intel",
+      "description": "Plantas e detritos respondem à velocidade e à passagem das rodas. Intel RPL-P em 1268 × 902 nativos, alta com MSAA 4× e TAA. Média de 36,24 para 40,94 FPS em três corridas por versão. Há quedas abaixo de 30.",
+      "before": "../visual/rastro/game/planta12.png",
+      "after": "../visual/rastro/integrada/planta12.png",
+      "date": "29/12/2026 17:30 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Movimento na baía e nas copas",
+      "description": "Dois petroleiros no panorama e revoadas ativadas pela aproximação. PASS nas sequências da largada e da trilha. Corrida final de nove segundos na Intel RPL-P, 40,97 FPS em 1268 × 902, qualidade alta.",
+      "before": "../visual/voo/base/5.png",
+      "after": "../visual/voo/integrada/5.png",
+      "date": "29/12/2026 17:33 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Modo Fluido opcional na Intel",
+      "description": "Intel RPL-P a 1268 × 902. Primeira série de três corridas por modo, de 40,98 para 59,45 FPS. Pré-passe de profundidade e malhas à distância na versão final. Quatro trechos automatizados entre 57,5 e 60 FPS, sem garantia no percurso inteiro. Alta continua padrão. Fluido usa antisserrilhado temporal, sombras de 3072 e menos amostras de iluminação, com perda em contornos finos.",
+      "before": "../visual/sessenta/alta/5.png",
+      "after": "../visual/sessenta/final/5.png",
+      "date": "29/12/2026 23:10 -03",
+      "status": "INTEGRADO"
+    },
+    {
+      "title": "Luz nas fachadas e profundidade costeira",
+      "description": "Luz refletida aproximada nas paredes, reboco ajustado à distância, interiores com queda de luz e perspectiva atmosférica na baía. Quatro trechos no Fluido, Intel RPL-P 1268 × 902, entre 57.5 e 60.0 FPS.",
+      "date": "30/12/2026 04:37 -03",
+      "status": "INTEGRADO",
+      "before": "../visual/litoral/base/95.png",
+      "after": "../visual/litoral/integrada/95.png"
+    },
+    {
+      "title": "Pré-passe de profundidade na qualidade Alta",
+      "description": "Alta em 1920 × 1080, Intel RPL-P. Três medições por versão com câmera fixa. Beco de 38,42 para 35,65 ms por quadro. Contraluz de 69,69 para 57,30 ms. Mesmos efeitos e MSAA 4×, escala 1,00.",
+      "date": "30/12/2026 04:55 -03",
+      "status": "INTEGRADO",
+      "before": "../visual/nativa30/altaAntes/595.png",
+      "after": "../visual/nativa30/altaIntegrada/595.png"
+    },
+    {
+      "title": "Materiais e relevos",
+      "description": "Chapas onduladas, degraus desgastados, juntas das tábuas e asfalto irregular. 30 capturas idênticas à candidata aprovada.",
+      "date": "30/12/2026 10:21 -0300",
+      "status": "INTEGRADO",
+      "before": "../visual/ondas30/ref/780.png",
+      "after": "../visual/ondas30/integrada/780.png"
+    },
+    {
+      "title": "Piso de resolução no computador",
+      "description": "Resolução em Ajustes. Auto no computador com mínimo de 2.073.600 pixels, 1080p, 2K ou 4K. Pausa e retomada sem erros. FPS com o novo piso não medido.",
+      "date": "30/12/2026 10:21 -0300",
+      "status": "INTEGRADO",
+      "before": "../visual/ondas30/fixo720/0.png",
+      "after": "../visual/ondas30/pisoAuto/0.png"
+    },
+    {
+      "title": "Escadaria de 445–450 m",
+      "description": "Escada, contato lateral, reboco, corrimão e piloto. Intel RPL-P, Fluido 1080p, 445–490 m, teste de 3,2 s de 49 para 48 FPS. A manga ainda perde detalhe nas sombras.",
+      "date": "30/12/2026 10:29 -0300",
+      "status": "INTEGRADO",
+      "before": "../visual/ref31/r0/450.png",
+      "after": "../visual/ref31/integrada/450.png"
+    },
+    {
+      "title": "ref33_sharp r3 — Nitidez, ambiente r2 e mangas/luvas 3D",
+      "description": "Promovida ref33_sharp r3 (12 arquivos) com backup em backups/antes-ref33/. Luz/exposição/cor do BASE e bike/pneu/metais do BASE/env r2 preservados 100%; ref32_light r1 revertida por ordem do dono. Integra: ref32_env r2 (paralelepípedo aflorando 595m, tijolo/rejunte 445m, reboco 3 camadas, degraus rachados com umidade oliva-carvão sem faixa verde, corrimão amarelo desgastado, chapas), mangas/punhos canelados 36 gomos + luvas brancas, anisotropia 16× com clamp, videoFrag limpo (chroma blur 0, sem roll-off negativo, sharpen .42, grain .004), TAA Catmull-Rom 5-tap + clamp 3×3 + 8 offsets Halton, sampleSceneCR 5-tap no centro do lensFrag, proteção de SSAA em resolução fixa (RTX) e GoPro/motion blur do BASE (curvature 2.22, maxBlur .010, shutterShade 1/380). Intel RPL-P Fluido: r2 1920×1080 = 42.9 FPS (busyMed 65.8 ms, vs BASE 48.2 FPS / 53.1 ms, 264 calls, 761.7k tris, 51 texturas); r3 capturada em 2560×1440 (2K do localStorage) = 26.7 FPS (busyMed 111.3 ms, 263 calls, 761.0k tris, 51 texturas). 0 erros console/WebGL/404, pauseOk PASS, salto claro de nitidez central sem halo.",
+      "date": "30/12/2026 15:55 -0300",
+      "status": "INTEGRADO",
+      "before": "../visual/ref31/integrada/450.png",
+      "after": "../visual/ref32/caps/ref33_sharp_r3/450.png"
+    }
+  ]
+}
