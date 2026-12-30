@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { MODULES } from './modules.js';
 import { param, flag } from './params.js';
 import { createAssets } from './assets.js';
-import { Bike } from './bike.js';
+import { Bike, TRICKS } from './bike.js';
 import { Race } from './race.js';
-import { assistRider } from './handling.js';
+import { assistRider, pickTrick, shiftForSpeed } from './handling.js';
 import { createInput } from './input.js';
 import { createRider } from './rider.js';
 import { createPerf, pickQuality } from '../perf/index.js';
@@ -53,6 +53,7 @@ async function boot() {
   const perf = createPerf(ctx, { lens, fx, race, state }, { fps: +param('fps') || 0 }); game.benchmark = () => perf.benchmark();
   let paused = false; game.onPause = (v) => { paused = v; };
 
+  let lastTrick = null;
   function sim(dt) {
     const user = input.poll(dt); let ctl = user; user.steer = Math.max(-1, Math.min(1, user.steer * (state.settings?.sense || 1)));
     if (race.phase === 'menu' || auto || shot !== null) ctl = race.bot(botOut);
@@ -69,8 +70,16 @@ async function boot() {
     }
     if (race.phase === 'racing' && !auto && shot === null) {
       for (const t of user.tricks) game.tryTrick(t);
+      if (user.touch && user.pressJump) {
+        if (bike.crashed) { if (race.crashedFor > .6) race.respawn(); }
+        else if (!bike.grounded && bike.airTime > .12 && !bike.trick) {
+          const t = pickTrick(bike, TRICKS, lastTrick); if (t) { lastTrick = t; game.tryTrick(t); user.jump = user.tapJump = false; }
+        }
+      }
       game.boost(dt, user.boost);
-      if (state.settings?.assist ?? 1) assistRider(user, bike, race, dt);
+      const level = game.assistLevel; bike.help = level;
+      if (level) assistRider(user, bike, race, dt, level);
+      else if (user.touch && !bike.crashed) shiftForSpeed(bike, dt); // no gear buttons on a phone
     } else bike.boosting = false;
     user.tricks.length = 0; const held = race.phase === 'countdown';
     if (!held) bike.update(dt, ctl); else { const v = bike.vel; v.set(0, 0, 0); bike.update(dt, ctl); v.x = v.z = 0; const p = world.trackPoint(race.startAt).position; bike.pos.x = p.x; bike.pos.z = p.z; }

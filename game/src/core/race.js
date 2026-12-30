@@ -15,7 +15,7 @@ export class Race {
   }
   place(s, speed = 0) { const t = this.world.trackPoint(s); this.bike.reset(t.position, t.tangent, speed); this.s = s; this.safe = s; this.crashedFor = 0; }
   menu() { this.phase = 'menu'; this.time = 0; this.place(this.startAt, 3); }
-  start() { this.phase = 'countdown'; this.countdown = 3.6; this.lastN = 4; this.time = 0; this.splits = []; this.next = 0; this.lastFall = -99; this.repeat = 0; this.place(this.startAt); this.emit('prepare'); }
+  start() { this.phase = 'countdown'; this.countdown = 3.6; this.lastN = 4; this.time = 0; this.splits = []; this.next = 0; this.lastFall = -99; this.repeat = 0; this.markS = -99; this.markT = 0; this.place(this.startAt); this.emit('prepare'); }
   update(dt) {
     const { bike, world } = this;
     if (this.phase === 'countdown') {
@@ -32,6 +32,10 @@ export class Race {
       this.stuck = bike.speed < 0.7 && this.phase === 'racing' ? (this.stuck || 0) + dt : 0;
       if (this.phase === 'racing' && this.off > c.width * 0.5 + 0.7 && bike.pos.y < c.position.y - 2) { bike.shield = 0; bike.crash(4, 'edge'); this.crashedFor = 0.9; } // over the edge: a fall, back on the course within a second
       else if (lost || this.stuck > 3.5) this.respawn();
+      else if (this.phase === 'racing') { // bouncing around in one corner counts as stuck too
+        if (Math.abs(this.s - (this.markS ?? -99)) > 3) { this.markS = this.s; this.markT = this.time; }
+        else if (this.time - this.markT > 6) { this.markT = this.time; this.respawn(); }
+      }
     }
     if (bike.crashed) { this.crashedFor += dt; if (this.crashedFor > 1.9 && this.phase !== 'finished') this.respawn(); }
     if (this.phase === 'racing') {

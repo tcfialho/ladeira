@@ -36,6 +36,14 @@ Em 28/12/2026 às 14h17 (−03), o integrador incorporou os controles em `game/`
 
 **PASS no Chromium com eventos sintéticos** para quatro toques simultâneos, cancelamento, pausa, Start, guia e teclado. **REVIEW_REQUIRED em aparelho físico** para layout, ergonomia e interação real. Julgue futuras alterações em cópia isolada. Candidatas antigas podem não incluir os controles integrados. Compare o diff com `game/` e transfira apenas as mudanças aprovadas.
 
+Em 30/12/2026, a pedido de Thiago, os controles móveis foram ampliados:
+
+- Direção por direcional, setas ou inclinação do aparelho (`src/core/tilt.js`), escolhida antes da primeira descida e na tela Controles (`src/game/controls.js`). Sem sinal do sensor, o jogo volta ao direcional. O sensor exige https. No artefato publicado, exige também a capacidade `motion`, e não funciona dentro do aplicativo do Claude.
+- Assistência em três níveis (`set.assist`: 2 Máxima, 1 Média, 0 Desligada; `null` usa 2 no toque e 1 no PC). O nível 1 mantém o comportamento anterior.
+- No toque, Pulo no ar faz a maior manobra que cabe antes do pouso; depois de uma queda, antecipa o retorno.
+
+Descidas simuladas sem comando do jogador: nível 1, 8 quedas em 110 s; nível 2, nenhuma em 82 s. Toques, setas, inclinação e telas em pé e deitado passaram no Chromium com eventos sintéticos. **REVIEW_REQUIRED em aparelho físico.**
+
 ## Histórico visual de 28/12/2026
 
 - `cenario`, `chao`, `camera`, `fachadas`, `luz_piso` e `poeira` ficaram em `REVIEW_REQUIRED`. As capturas a 95 m não demonstraram melhora conclusiva. Mesmo sem pós-processamento e partículas, a sombra dificultou avaliar o piso. O juiz estratégico recomendou priorizar legibilidade da trajetória e poeira, sem aumentar a potência do modelo. Compare sequências com aleatoriedade controlada e procure um trecho iluminado.

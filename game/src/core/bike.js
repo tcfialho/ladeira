@@ -66,7 +66,7 @@ export class Bike {
     this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.accel = new THREE.Vector3();
     this.quat = new THREE.Quaternion(); this.fwd = new THREE.Vector3(0, 0, -1); this.up = new THREE.Vector3(0, 1, 0);
     this.wheels = ['front', 'rear'].map((id) => ({ id, position: new THREE.Vector3(), normal: new THREE.Vector3(0, 1, 0), contact: false, slip: 0, surface: 'concrete', load: 0, comp: 0, compVel: 0, spin: 0, bump: 0, ground: null, gx: 0, gz: 0, step: null }));
-    this.tune = { grip: 1, accel: 1, jump: 1, air: 1, tough: 1 };
+    this.tune = { grip: 1, accel: 1, jump: 1, air: 1, tough: 1 }; this.help = 1; // 2 forgives more: see tough() and land()
     this.tyrePoint = new THREE.Vector3(); this.tyreLocal = new THREE.Vector3(); this.tyreNormal = new THREE.Vector3();
     this.acc = 0; this.reset(world.spawn.position, world.spawn.tangent);
   }
@@ -100,6 +100,7 @@ export class Bike {
     if (t > 0) this.accel.copy(this.vel).sub(this.ov).divideScalar(t);
     this.orient();
   }
+  get tough() { return this.tune.tough * (this.help > 1 ? 1.6 : 1); }
   startTrick(kind) {
     if (this.grounded || this.trick || this.crashed || this.airTime < 0.06) return false;
     this.trick = { kind, t: 0, done: false }; return true;
@@ -181,9 +182,9 @@ export class Bike {
       fx += tx * lon + bx * lat; fy += ty * lon + by * lat; fz += tz * lon + bz * lat;
       if (this.skid > 0.45 && !this.skidding) this.emit('skid', {}); this.skidding = this.skid > 0.3;
       // manual: pull the stick back; balance runs out
-      const wantManual = !onStairs && input.pitch < -0.6 && speed > 3 && brake < 0.3 && !input.jump;
+      const wantManual = !onStairs && !(this.help > 1 && this.manualTime > 4.5) && input.pitch < -0.6 && speed > 3 && brake < 0.3 && !input.jump;
       this.manual += ((wantManual ? 1 + this.manualTime * 0.11 : 0) - this.manual) * Math.min(1, dt * (wantManual ? 4.5 : 9));
-      if (this.manual > 0.3) { this.manualTime += dt; torque += K * 0.012 * HALF_BASE; if (this.manualTime > 5.5) this.crash(3, 'manual'); } else this.manualTime = 0;
+      if (this.manual > 0.3) { this.manualTime += dt; torque += K * 0.012 * HALF_BASE; if (this.manualTime > 5.5 && this.help < 2) this.crash(3, 'manual'); } else this.manualTime = 0;
       // pitch follows the slope under the wheels through the springs; extra damping keeps it calm
       torque -= this.pitchVel * 70;
       if (contacts === 1 && this.manual > 0.3) { const slope = Math.asin(clamp(ty, -1, 1)); torque = (slope - this.pitch) * 1400 - this.pitchVel * 190; }
@@ -231,11 +232,14 @@ export class Bike {
   land(impact, nx, ny, nz) {
     const air = this.airTime, up = ny * Math.cos(this.pitch) , tricks = this.landTricks || []; this.landTricks = [];
     this.lastAir = air;
-    if (this.trick && this.trick.t > 0.12 && this.trick.t < 0.86) { this.crash(impact, 'trick'); return; }
+    if (this.trick && this.trick.t > 0.12 && this.trick.t < 0.86) {
+      if (this.help < 2 || this.trick.kind === 'flip') { this.crash(impact, 'trick'); return; }
+      this.trick = null; this.vel.multiplyScalar(.85); // feet back on in time: no points, some speed lost
+    }
     if (this.trick) { const k = this.trick.kind; if (this.trick.t >= 0.86) { tricks.push(k); this.emit('trick', { kind: k, name: TRICKS[k].name, points: TRICKS[k].points }); } this.trick = null; this.flipAngle = 0; }
     // sideways landing
     const side = Math.abs(-Math.cos(this.yaw) * this.vel.x + Math.sin(this.yaw) * this.vel.z);
-    if (impact > 14 * this.tune.tough || up < 0.25 || side > 7) { this.crash(impact, 'landing'); return; }
+    if (impact > 14 * this.tough || up < 0.25 || side > 7 * (this.help > 1 ? 1.35 : 1)) { this.crash(impact, 'landing'); return; }
     if (air > 0.12) this.emit('land', { impact, air, tricks, clean: impact < 5 && side < 1.6, drop: this.airStartY - this.pos.y });
   }
   // Test tyre contact before the chassis impulse removes normal velocity.
@@ -295,7 +299,7 @@ export class Bike {
         pos.addScaledVector(n, r - d); p.addScaledVector(n, r - d);
         if (vn >= 0) continue;
         const graze = -vn < speed * 0.5; // shallower than 30 degrees: the bar or shoulder rubs along the wall, never a fall
-        if (n.y < 0.7 && !graze && -vn > 6.6 * this.tune.tough) { this.crash(-vn, 'wall', n); return; }
+        if (n.y < 0.7 && !graze && -vn > 6.6 * this.tough) { this.crash(-vn, 'wall', n); return; }
         vel.addScaledVector(n, -vn * 1.12);
         if (n.y < 0.7) { // glance off: turn along the wall and lose some speed
           vel.multiplyScalar(1 - Math.min(0.35, -vn * (graze ? 0.022 : 0.05))); const dir = Math.atan2(-vel.x, -vel.z); let dy = dir - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); this.yaw += clamp(dy, -0.5, 0.5) * 0.25;

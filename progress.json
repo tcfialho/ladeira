@@ -1222,6 +1222,14 @@
       "status": "INTEGRADO",
       "before": "../visual/ref31/integrada/450.png",
       "after": "../visual/ref32/caps/ref33_sharp_r3/450.png"
+    },
+    {
+      "title": "Jogabilidade no celular — direcional, setas ou inclinação e assistência em 3 níveis",
+      "description": "Tela Controles nova, sensor de inclinação com centro automático na contagem, tamanho dos botões, modo canhoto, vibração, manobra pelo botão Pulo no ar, contagem ao voltar da pausa. Testado no Chromium com eventos sintéticos e descidas simuladas; REVIEW_REQUIRED em aparelho físico. Sem capturas comparáveis arquivadas.",
+      "date": "30/12/2026 -0300",
+      "status": "INTEGRADO",
+      "before": "",
+      "after": ""
     }
   ]
 }

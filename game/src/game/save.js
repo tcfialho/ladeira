@@ -1,8 +1,8 @@
 import { freshTotals } from './data.js';
 // Progress lives in this browser and, when the page offers it, in the player's private cloud record.
 const KEY = 'ladeira.save';
-const fresh = () => ({ v: 1, xp: 0, level: 1, totals: freshTotals(), done: {}, best: { time: 0, score: 0, ghost: [], splits: [] }, missions: [], daily: null, lastDay: '', gear: { tyre: 'misto', shock: 'padrao', bar: 'largo', kit: 'base' }, set: { volume: 0.8, shake: 1, mount: 'helmet', sense: 1, assist: 1, quality: 'auto' }, tips: {}, seen: 0, at: 0 });
-const fill = (d) => { const f = fresh(); const o = { ...f, ...d }; for (const k of ['totals', 'best', 'gear', 'set']) o[k] = { ...f[k], ...(d?.[k] || {}) }; return o; };
+const fresh = () => ({ v: 1, xp: 0, level: 1, totals: freshTotals(), done: {}, best: { time: 0, score: 0, ghost: [], splits: [] }, missions: [], daily: null, lastDay: '', gear: { tyre: 'misto', shock: 'padrao', bar: 'largo', kit: 'base' }, set: { volume: 0.8, shake: 1, mount: 'helmet', sense: 1, assist: null, control: null, lefty: 0, pad: 1, haptic: 1, quality: 'auto' }, tips: {}, seen: 0, at: 0 });
+const fill = (d) => { const f = fresh(); const o = { ...f, ...d }; for (const k of ['totals', 'best', 'gear', 'set']) o[k] = { ...f[k], ...(d?.[k] || {}) }; if (d?.set && !('control' in d.set) && o.set.assist === 1) o.set.assist = null; return o; }; // 1 was only the old default
 export function merge(a, b) { // never lose progress made on another device
   const [n, o] = a.at >= b.at ? [a, b] : [b, a], m = fill(structuredClone(n)); m.level = Math.max(a.level, b.level); m.xp = a.level === b.level ? Math.max(a.xp, b.xp) : (a.level > b.level ? a : b).xp;
   for (const k of Object.keys(m.totals)) m.totals[k] = Math.max(a.totals[k] || 0, b.totals[k] || 0); m.done = { ...o.done, ...n.done }; m.tips = { ...o.tips, ...n.tips };
