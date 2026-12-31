@@ -1,0 +1,26 @@
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/addons/"}}</script><script type="module">
+// Turns one exported character into a light mesh, one picture and a table of poses. Driven by pack.mjs.
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptSimplifier as S } from '/meshopt/meshopt_simplifier.js';
+await S.ready; const SKIP = /teeth|tongue|eyelash|skin detail/i, b64 = (a) => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+window.pack = async (file, budget, clips, side) => {
+  const g = await new GLTFLoader().loadAsync('/in/' + file), parts = []; g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (o.isMesh && !SKIP.test(o.material.name)) parts.push(o); });
+  const tris = (o) => o.geometry.index.count / 3, weight = (o) => /eye/i.test(o.material.name) ? 40 : Math.min(tris(o), 6000), sum = parts.reduce((s, o) => s + weight(o), 0);
+  // atlas: the two largest pictures get half the sheet each way, the rest share the quarter that is left
+  const area = (o) => /skin/i.test(o.material.name) ? 3 : /outfit|dress|suit|shirt/i.test(o.material.name) ? 4 : /hair|braid/i.test(o.material.name) ? 2 : 1, order = [...parts].sort((a, b) => area(b) - area(a) || tris(b) - tris(a)).slice(0, 19), cells = [[0, 0, .5], [.5, 0, .5], [0, .5, .5]]; for (let i = 0; i < 16; i++) cells.push([.5 + (i % 4) * .125, .5 + (i >> 2) * .125, .125]);
+  const cv = document.createElement('canvas'); cv.width = cv.height = side; const c = cv.getContext('2d'), P = [], U = [], I = [], src = [];
+  order.forEach((o, k) => {
+    const m = o.material, [cx, cy, cs] = cells[k], x = cx * side, y = cy * side, w = cs * side, col = '#' + m.color.getHexString();
+    const t = document.createElement('canvas'); t.width = t.height = w; const q = t.getContext('2d'); if (m.map) { q.drawImage(m.map.image, 0, 0, w, w); q.globalCompositeOperation = 'multiply'; q.fillStyle = col; q.fillRect(0, 0, w, w); q.globalCompositeOperation = 'destination-in'; q.drawImage(m.map.image, 0, 0, w, w); } else { q.fillStyle = col; q.fillRect(0, 0, w, w); }
+    const im = q.getImageData(0, 0, w, w), cut = m.alphaTest > 0 || m.transparent; if (!cut) for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; c.putImageData(im, x, y);
+    // weld by position and picture coordinate, then simplify
+    const geo = o.geometry, pos = geo.attributes.position, uv = geo.attributes.uv, map = new Map(), ids = [], ix = new Uint32Array(geo.index.count); for (let i = 0; i < ix.length; i++) { const v = geo.index.getX(i), key = [pos.getX(v), pos.getY(v), pos.getZ(v)].map((n) => n.toFixed(4)).join() + (uv ? uv.getX(v).toFixed(3) + uv.getY(v).toFixed(3) : ''); let n = map.get(key); if (n === undefined) { n = ids.length; map.set(key, n); ids.push(v); } ix[i] = n; }
+    const fp = new Float32Array(ids.length * 3), fu = new Float32Array(ids.length * 2); ids.forEach((v, i) => { fp.set([pos.getX(v), pos.getY(v), pos.getZ(v)], i * 3); if (uv) fu.set([uv.getX(v), uv.getY(v)], i * 2); });
+    const want = Math.max(12, Math.round(budget * weight(o) / sum)) * 3; let out = ix; if (ix.length > want) { [out] = S.simplifyWithAttributes(ix, fp, 3, fu, 2, [.4, .4], null, want, 1, ['Permissive']); if (out.length > want * 1.15) [out] = S.simplifySloppy(ix, fp, 3, null, want, 1); }
+    const used = new Map(); for (const i of out) { let n = used.get(i); if (n === undefined) { n = src.length; used.set(i, n); src.push([o, ids[i]]); const e = .5 / w, f = (v) => Math.min(1 - e, Math.max(e, v - Math.floor(v - 1e-6))); U.push(cx + f(fu[i * 2]) * cs, cy + f(fu[i * 2 + 1]) * cs); } I.push(n); } });
+  // poses, in metres, feet on the ground
+  const mix = new THREE.AnimationMixer(g.scene), v = new THREE.Vector3(), n = src.length, frames = [], tag = []; for (const [name, count] of clips) { const a = g.animations.find((q) => q.name.toLowerCase() === name); mix.stopAllAction(); const act = mix.clipAction(a); act.reset().play();
+    for (let f = 0; f < count; f++) { mix.setTime(a.duration * f / count); g.scene.updateMatrixWorld(true); parts.forEach((o) => o.skeleton?.update()); const q = new Float32Array(n * 3); src.forEach(([o, i], k) => { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); q.set([v.x, v.y, v.z], k * 3); }); frames.push(q); } tag.push({ name, count, seconds: a.duration }); act.stop(); }
+  const all = new Float32Array(n * 3 * frames.length); frames.forEach((f, k) => all.set(f, k * n * 3)); parts.forEach((o) => { o.geometry.dispose(); });
+  return { n, tris: I.length / 3, tag, pos: b64(all), uv: b64(new Float32Array(U)), ix: b64(new Uint16Array(I)), image: cv.toDataURL('image/webp', .86), png: cv.toDataURL() };
+}; window.ready = 1;
+</script>

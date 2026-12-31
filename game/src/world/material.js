@@ -1,4 +1,5 @@
 import {TYRE_BEND} from './tyres.js';
+import {PROBE_PARS} from './probes.js';
 import {loadRooms} from './rooms.js';
 import { loadScans } from './scans.js';
 // One physically based material for everything built: 16 scanned surfaces in two texture arrays, weathering and baked light.
@@ -38,12 +39,12 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
   const soil=[.58,.55,.68];
   const decay=.83;
   const sunAir = [.019,.235];
-  const U = { uTyres:shared.tyres, uAirTravel:shared.airTravel, uAir:{value:new THREE.Vector2(...sunAir)}, uDecay:{value:decay}, uFill:{value:skyFill},uSoil:{value:new THREE.Vector3(...soil)},uRooms:{value:arrays.rooms},uGlass:{value:new THREE.Vector3(...glass)},uStyle:{value:new THREE.Vector3(...style)},uScan:{value:arrays.scanColor},uMicro:{value:arrays.scanDetail}, uCol: { value: arrays.color }, uNr: { value: arrays.nr }, uHgt: { value: arrays.height }, uShC: shared.shadowC, uShR: shared.shadowR, uLeaf: { value: leaves }, uEM: { value: T.em } };
-  m.defines = { ...m.defines, AIR_TAPS: 12, POM_STEPS: { low: 8, medium: 14 }[quality] || 20, W_LOW: quality === 'low' ? 1 : 0 }; if (leaves) {
+  const U = { uTyres:shared.tyres, uAirTravel:shared.airTravel, uAir:{value:new THREE.Vector2(...sunAir)}, uDecay:{value:decay}, uFill:{value:skyFill},uSoil:{value:new THREE.Vector3(...soil)},uRooms:{value:arrays.rooms},uGlass:{value:new THREE.Vector3(...glass)},uStyle:{value:new THREE.Vector3(...style)},uScan:{value:arrays.scanColor},uMicro:{value:arrays.scanDetail}, uCol: { value: arrays.color }, uNr: { value: arrays.nr }, uHgt: { value: arrays.height }, uShC: shared.shadowC, uShR: shared.shadowR, uSunSpan: shared.sunSpan, uLeaf: { value: leaves }, uEM: { value: T.em } };
+  m.defines = { ...m.defines, SOFT_SUN: quality === 'high' ? 1 : 0, AIR_TAPS: 12, POM_STEPS: { low: 8, medium: 14 }[quality] || 20, W_LOW: quality === 'low' ? 1 : 0 }; if (leaves) {
     m.defines.W_FOL = 1;
   }
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U);
+    Object.assign(s.uniforms, U, shared.probes, shared.far);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       invariant gl_Position;
       ${leaves ? TYRE_BEND : ""}
@@ -70,14 +71,42 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
       #endif
       wLay=vec2(aMat.x,aMat.y/255.);wH=aMat.zw/255.;wTint=vec4(aTint.rgb*2.,aTint.a);wBake=aBake;wPos=(modelMatrix*vec4(transformed,1.)).xyz;wNor=normal;`);
     const chunk = THREE.ShaderChunk.lights_fragment_begin.replaceAll('getShadow( directionalShadowMap[ i ]', 'wShadow( directionalShadowMap[ i ]');
-    const shadowArgs = `float wShadow(${'SAMPLER'} m,vec2 a,float b,float c,float d,vec4 f){vec3 q=abs(wPos-uShC);float k=smoothstep(uShR*.8,uShR*.98,length(wPos-uShC));float bk=smoothstep(.15,.85,wBake.a);wSh=k>=1.?bk:mix(getShadow(m,a,b,c,d,f),bk,k);vec2 drift=wPos.xz-uAirTravel*4.;
+    const shadowArgs = `uniform highp sampler2DShadow uFar;uniform mat4 uFarM;uniform float uFarOn;
+      // Beyond the sharp map: the wide one, and past that what was worked out offline.
+      float farSun(float baked){
+        if(uFarOn<.5)return baked;
+        vec3 c=(uFarM*vec4(wPos+wNor*.09,1.)).xyz;vec2 e=abs(c.xy-.5);
+        if(max(e.x,e.y)>.5||c.z>1.)return baked;
+        vec2 px=.75/vec2(textureSize(uFar,0));c.z-=.0007;
+        float lit=.25*(texture(uFar,c+vec3(px.x,px.y*.4,0.))+texture(uFar,c+vec3(-px.x*.4,px.y,0.))+texture(uFar,c+vec3(-px.x,-px.y*.4,0.))+texture(uFar,c+vec3(px.x*.4,-px.y,0.)));
+        return mix(lit,baked,smoothstep(.42,.5,max(e.x,e.y)));}
+      #if SOFT_SUN == 1 && defined( SHADOWMAP_TYPE_PCF )
+      // The edge of a shadow widens with the distance to what casts it. Moving the point towards the sun and asking again tells how
+      // far that is: whatever still covers it from 0.5, 2 and 7 m up is at least that high.
+      float softSun(sampler2DShadow m,vec2 size,float bias,vec4 at){
+        vec3 c=at.xyz/at.w;c.z+=bias;if(any(lessThan(c.xy,vec2(0.)))||any(greaterThan(c.xy,vec2(1.)))||c.z>1.)return 1.;
+        float phi=6.2831853*interleavedGradientNoise(gl_FragCoord.xy),mt=1./uSunSpan.x;vec2 wide=vec2(cos(phi),sin(phi))*.055*mt;
+        float up=uSunSpan.y,high=0.;
+        high+=1.5*(1.-.5*(texture(m,vec3(c.xy+wide,c.z-.5*up))+texture(m,vec3(c.xy-wide,c.z-.5*up))));
+        high+=5.*(1.-.5*(texture(m,vec3(c.xy+wide.yx*2.,c.z-2.*up))+texture(m,vec3(c.xy-wide.yx*2.,c.z-2.*up))));
+        high+=9.*(1.-texture(m,vec3(c.xy,c.z-7.*up)));
+        vec2 radius=vec2((.011+.0085*high)*mt);float sum=0.;
+        for(int i=0;i<8;i++)sum+=texture(m,vec3(c.xy+vogelDiskSample(i,8,phi)*radius,c.z-up*radius.x*uSunSpan.x*.8));
+        return sum*.125;}
+      #define nearSun(m,a,b,c,d,f) softSun(m,a,c,f)
+      #else
+      #define nearSun(m,a,b,c,d,f) getShadow(m,a,b,c,d,f)
+      #endif
+      float wShadow(${'SAMPLER'} m,vec2 a,float b,float c,float d,vec4 f){float k=smoothstep(uShR*.8,uShR*.98,length(wPos-uShC));float baked=smoothstep(.15,.85,wBake.a);
+      wSh=k>=1.?farSun(baked):k>0.?mix(nearSun(m,a,b,c,d,f),farSun(baked),k):nearSun(m,a,b,c,d,f);vec2 drift=wPos.xz-uAirTravel*4.;
       float shade=sin(dot(drift,vec2(.044,.072)))+.38*sin(dot(drift,vec2(.1,-.06)));
       return wSh*(1.-.34*smoothstep(.51,1.28,shade));}`;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       #ifndef W_FOL
       varying vec4 street;
       #endif
-      precision highp sampler2DArray;uniform sampler2DArray uScan,uMicro,uRooms;uniform vec3 uGlass,uSoil;uniform vec2 uAir,uAirTravel;uniform float uFill,uDecay;uniform vec3 uStyle;uniform sampler2DArray uCol;uniform sampler2DArray uNr;uniform sampler2DArray uHgt;uniform vec3 uShC;uniform float uShR;uniform float uEM;
+      precision highp sampler2DArray;uniform sampler2DArray uScan,uMicro,uRooms;uniform vec3 uGlass,uSoil;uniform vec2 uAir,uAirTravel;uniform float uFill,uDecay;uniform vec3 uStyle;uniform sampler2DArray uCol;uniform sampler2DArray uNr;uniform sampler2DArray uHgt;uniform vec3 uShC;uniform float uShR;uniform float uEM;uniform vec2 uSunSpan;float wFilm=0.;
+${PROBE_PARS}
       varying vec2 wUv;centroid varying vec4 wTint;centroid varying vec2 wH;centroid varying vec4 wBake;varying vec3 wPos;varying vec3 wNor;flat varying vec2 wLay;vec3 wNr;float wRough;varying vec4 cameraShadow;float wSh=1.;uniform sampler2D uLeaf;
       // Layer 14 is shared with crash pads. Restrict this to the two enamel finishes.
       // Mip level between the long and the short side of the pixel footprint. Heights are read with it: one
@@ -317,6 +346,13 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
       float dmp=wall*gr*clamp(exp(-hb*(1.35-.35*seamJit))*smoothstep(.70,1.20,mid+.25*exp(-hb*5.5))+exp(-hb*(4.0+2.4*mac))*.90,0.,1.);
       wc=mix(wc,wc*vec3(.42,.44,.37),.68*dmp);
       wc*=1.-.48*wallCrev*(.76+.24*clamp(seamN1,.6,1.4));
+      if(!isPad && wall>.5){
+        // Mould and algae: feet of walls and undersides of slabs that never see the sun, broken up by the render itself.
+        float dank=(1.-smoothstep(.1,.6,wBake.a))*(1.-smoothstep(.10,.55,dot(wBake.rgb,vec3(.333))));
+        float grow=smoothstep(.62,1.05,exp(-wH.x*2.6)*1.05+exp(-wH.y*5.)*.55+(mac-1.)*1.5+(mid-1.)*1.1+dank*.25);
+        wc=mix(wc,wc*vec3(.40,.42,.34)+vec3(.002,.003,.001),grow*dank*.62*min(1.,gr*1.4));
+        wRough=mix(wRough,.95,grow*dank);
+      }
       if(isMetal){
         // Weathered rust/grime depth near corrugated sheet base, eaves and vertical drip seams.
         float dripR=smoothstep(1.06,.48,st)*smoothstep(.82,1.15,mid);
@@ -451,13 +487,14 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
         float runoff=street.w< -32.?street.z:0.;
         shade*=1.-clamp(runoff*(.42+stream*1.5)*uDecay,0.,.74);
         if(isBrick){
-          vec3 brickTint=wLay.x<.5?vec3(.96,.83,.72):vec3(1.10,1.03,.89);
+          vec3 brickTint=(wLay.x<.5?vec3(.92,.86,.78):vec3(1.10,1.03,.89))*mix(vec3(1.),clamp(vt/max(vtLum,.05),.6,1.5),.55);
+          float batch=texture(uMicro,vec3(face*.071+vec2(.31,.77),0.)).a-.5;brickTint*=1.+batch*vec3(.55,.42,.30);
           float mortar=smoothstep(.36,.80,scan.b/max(scan.r,.01));
           wc=scan*mix(brickTint,vec3(.60,.58,.55),mortar)*clamp(.64+.40*vtLum,.54,1.26)*shade;
           float firing=clamp((micro.a-.8)*3.3,-.30,.22);
           float warmth=clamp((weather-.5)*.96+firing,-.26,.26);
           float luminance=dot(wc,vec3(.3,.56,.14));
-          wc=mix(wc,vec3(luminance),.22*uDecay);
+          wc=mix(wc,vec3(luminance)*vec3(1.06,1.,.93),.34*uDecay);
           wc*=1.+warmth*vec3(.72,.95,1.26);
           float joint=1.-smoothstep(.75,.85,micro.a);
           float cavityAO=mix(.36,1.16,smoothstep(.62,.90,micro.a));
@@ -517,6 +554,11 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
       }
       if(isFloorMat && up>.58 && !isPad){
         bool isStep=street.w<0.;
+        if(isConcrete){
+          // Cement is grey: the late sun already warms it. Only real paint keeps its colour.
+          float hue=(max(wc.r,max(wc.g,wc.b))-min(wc.r,min(wc.g,wc.b)))/max(.02,max(wc.r,max(wc.g,wc.b)));
+          wc=mix(vec3(dot(wc,vec3(.3,.56,.14)))*vec3(1.05,1.,.93)*1.10,wc,smoothstep(.45,.68,hue));
+        }
         vec3 paint=wc;
         // Stable metric projection. Blend two different scales to break visible repeats.
         vec2 planar = mat2(.96,.28,-.28,.96)*wPos.xz;
@@ -570,7 +612,7 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
         float pocket=1.-smoothstep(.0, .47,edgeDistance+.26*mottling+.062*(grit-1.));
         float moisture=clamp(pocket*(.7-.5*mottling)+.6*max(0.,-mottling),0.,1.);
         if(street.x>0.){
-          vec3 dry=isAsphalt?vec3(.046,.045,.044):vec3(1.,.89,.73)*.058;
+          vec3 dry=isAsphalt?vec3(.046,.045,.044):vec3(1.,.965,.90)*.082;
           wc=isStep?mix(paint,vec3(.17,.15,.12),.12):mix(dry,wc,isAsphalt?.18:.09);
           wc*=1.+mottling*(isAsphalt?.27:.69);
           wc*=mix(vec3(1.),vec3(.46,.39,.29),moisture*.85);
@@ -635,6 +677,20 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
         }
         wNr.xy=.5+(micro.xy-.5)*uStyle.z+(wNr.xy-.5)*.32;
         wRough=clamp(.71+micro.z*.21-moisture*.19,.56,.95);
+        if(!isStep && street.w>0. && vViewPosition.z<45.){
+          float carries=smoothstep(.15,.75,sin(street.x*.043+1.)+.45*sin(street.x*.117));
+          float shore=abs(street.w)-street.y+.16*(baseNoise-.5)+.10*(runoff-.5)+.05*sin(street.x*2.7);
+          float runs=carries*(1.-smoothstep(.10,.17,shore));
+          float level=1.-smoothstep(.035,.07,length(wNor.xz)/max(wNor.y,.1));
+          float basin=texture(uMicro,vec3(wPos.xz*.115,2.)).a*.62+texture(uMicro,vec3(wPos.xz*.29+.4,2.)).a*.38;
+          float pool=.72*level*(1.-smoothstep(.36,.43,basin));
+          float damp=max(carries*(1.-smoothstep(.12,.52,shore)),level*(1.-smoothstep(.41,.50,basin)));
+          wFilm=max(runs*smoothstep(.95,.35,micro.a+.12*(grit-1.)),pool);
+          wc*=1.-.46*damp;wRough=mix(wRough,.60,damp*.8);
+          wc=mix(wc,wc*vec3(.66,.64,.60),wFilm);
+          vec2 ripple=.012*vec2(sin(street.x*31.+7.*baseNoise),sin(street.y*43.+street.x*9.))*runs;
+          wNr.xy=mix(wNr.xy,.5+ripple,wFilm*.94);wRough=mix(wRough,mix(.30,.14,pool),wFilm);
+        }
         if(isStep){
           // Worn treads catch light along aggregate edges, leaving pores in shade.
           float wear=1.-smoothstep(5.,16.,length(vViewPosition));
@@ -822,7 +878,9 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
         for(int segment=0;segment<4;segment++){
           vec3 airPoint=origin+ray*((float(segment)+.5)/4.);
           float eddy=sin(dot(airPoint,vec3(.53,.32,.29)));
-          float density=1.+.24*eddy+.17*sin(dot(airPoint,vec3(-.31,.49,.66))+eddy);
+          float wisp=sin(dot(airPoint,vec3(-.31,.49,.66))+eddy);
+          // Fine smoke and dust hang in uneven folds, so a shaft of sun is never flat.
+          float density=max(.25,1.+.30*eddy+.22*wisp+.26*sin(dot(airPoint,vec3(1.7,1.1,-1.3))+2.1*wisp));
           float sunlight=0.;
           for(int tap=0;tap<taps;tap++){
             vec3 coord=start+delta*((float(segment*taps+tap)+jitter)/float(4*taps));
@@ -834,7 +892,7 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
         // Keep separation on long sunlit approaches while retaining shafts near openings.
         depth *= 1. - .22*smoothstep(10.,23.,rayLength);
         outgoingLight = outgoingLight * exp(-.013*depth) +
-          vec3(1.,.76,.48)*(uAir.x+uAir.y*phase)*(1.-exp(-.138*depth));
+          vec3(1.,.76,.48)*(uAir.x+uAir.y*phase)*(1.-exp(-.165*depth));
         // Aerial perspective starts beyond the rider, even in open shade.
         float haze=1.-exp(-max(0.,rayLength-8.)*(.0026+.002*phase));
         outgoingLight=mix(outgoingLight,mix(vec3(.26,.40,.59),vec3(.78,.62,.39),phase),haze);
@@ -849,7 +907,7 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
         outgoingLight*=occlusion*(1.-.48*exp(-margin*8.));
         if(isConcrete){
           // Hold direct highlights on chalky, porous concrete while retaining the sun edge.
-          outgoingLight*=1.-uSoil.x*wSh*.82;
+          outgoingLight*=1.-uSoil.x*wSh*.82*(1.-wFilm);
         }
       }
       #endif
@@ -891,13 +949,12 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
           // Keep floors clean (no black vertex GI blotches in 120m/95m), with slightly warmer grounded base value
           float bkMean=dot(wBake.rgb,vec3(.299,.587,.114));
           float flatL=mix(.068,clamp(pow(max(bkMean,.001),1.05)*.24,.038,.115),.22);
-          vec3 bkTint=mix(vec3(flatL),bkRaw,.08);
-          bkRaw=mix(vec3(dot(bkTint,vec3(.299,.587,.114))),bkTint,.22);
+          bkRaw=mix(vec3(flatL),max(bkRaw,vec3(.012)),.72);
         }else{
           vec3 bkSoft=pow(max(wBake.rgb,vec3(.0001)),vec3(1.15))*.27;
           vec3 bkMix=mix(bkRaw,bkSoft,.72);
           float bkL=dot(bkMix,vec3(.299,.587,.114));
-          bkRaw=mix(vec3(bkL),bkMix,.35);
+          bkRaw=mix(vec3(bkL),bkMix,.8);
         }
       }
       // Eliminate purple/magenta baked GI bounce (root cause of 595m doorway jamb strip & plum shaded walls)
@@ -930,7 +987,15 @@ export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = nul
       #endif
       #if defined( RE_IndirectSpecular )
         #ifndef W_FOL
-        radiance*=bkBanner?.08:max(clamp(dot(E,vec3(.5)),.0,1.),wLay.y>.85?.42:0.);if(wLay.y>.88)radiance*=uGlass.z;
+        // Glass, wet floor and metal mirror what stands in the alley here. Rough surfaces keep the cheap dimming.
+        float mirror=bkBanner?0.:smoothstep(.62,.38,material.roughness);
+        float dim=bkBanner?.08:max(clamp(dot(E,vec3(.5)),.0,1.),wLay.y>.85?.42:0.);
+        if(mirror>0.){
+          vec3 back=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);
+          vec4 seen=around(back,courseAt(wPos));
+          radiance=mix(radiance*dim,mix(seen.rgb*1.25,radiance,seen.a),mirror);
+        }else radiance*=dim;
+        if(wLay.y>.88)radiance*=mix(uGlass.z,1.,.6);
         #else
         radiance*=max(clamp(dot(E,vec3(.5)),.0,1.),wLay.y>.85?.42:0.);if(wLay.y>.88)radiance*=uGlass.z;
         #endif

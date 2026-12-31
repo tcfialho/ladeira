@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { TRICKS, WHEEL_R, HALF_BASE, ease } from './bike.js';
 import { mergeStatic } from '../perf/merge.js';
+import { PROBE_PARS } from '../world/probes.js';
 
 // What the camera sees of the bike and rider: bar, controls, gloves, sleeves, fork, front wheel. Plus the mount pose.
 const V = (x, y, z) => new THREE.Vector3(x, y, z), D = Math.PI / 180;
@@ -40,7 +41,7 @@ function fillVertexColor(geo, val = 1) {
 }
 
 export const KITS = {
-  base: { name: 'Raiz', jersey: '#2c2824', accent: '#353332', glove: '#cbc8c1', bar: '#dad5ca', plate: '#dcdcd8', frame: '#969c9e', ink: '#17181a', whiteGlove: true },
+  base: { name: 'Raiz', jersey: '#3b3835', accent: '#353332', glove: '#a9a8a6', bar: '#dad5ca', plate: '#dcdcd8', frame: '#969c9e', ink: '#17181a', whiteGlove: true },
   saibro: { name: 'Porto', jersey: '#17181b', accent: '#f07a1c', glove: '#f0d23c', bar: '#101113', plate: '#f2ead8', frame: '#131416', ink: '#f1f1ee', stickers: true },
   noite: { name: 'Madrugada', jersey: '#141a2a', accent: '#5fd0e6', glove: '#2a3350', bar: '#0b0c0f', plate: '#cfd9e6', frame: '#16233f', ink: '#cfe9f2' },
   mata: { name: 'Mata', jersey: '#2c4431', accent: '#d8d04c', glove: '#3a4a34', bar: '#101210', plate: '#e6ead2', frame: '#29492f', ink: '#e6e2a8' },
@@ -147,7 +148,7 @@ export async function createRider(ctx, bike) {
   M('bar', { roughness: 0.27, metalness: 0.97, roughnessMap: scuff }); M('stem', { color: 0x17181a, roughness: 0.42, metalness: 0.5, roughnessMap: scuff }); M('crown', { color: 0x93989b, map: worn, roughness: 0.4, metalness: 0.55, roughnessMap: scuff }); M('red', { color: 0x7c1512, map: worn, roughness: 0.45, metalness: 0.35 }); M('blue', { color: 0x1c4f8f, roughness: 0.3, metalness: 0.85 }); M('strap', { color: 0xb9bcbd, roughness: 0.7 }); M('alloy', { color: 0x46484b, map: worn, roughness: 0.6, metalness: 0.8, roughnessMap: scuff }); M('rubber', { color: 0x141414, roughness: 0.88 });
   M('grip', { color: 0x191a1b, roughness: 0.92, normalMap: normalMap(64, (u, v) => (Math.sin(v * Math.PI * 16) > 0 ? 1 : 0) * (Math.sin(u * Math.PI * 24) > -0.6 ? 1 : 0), 1.2, [2, 3]) });
   M('fork', { color: 0x1d1f22, map: worn, roughness: 0.62, metalness: 0.45, roughnessMap: scuff }); M('bolt', { color: 0x3a3b3d, roughness: 0.45, metalness: 0.9 }); M('hole', { color: 0x050505, roughness: 1 }); M('knob', { color: 0x7a1d16, map: worn, roughness: 0.5, metalness: 0.6 }); M('thread', { color: 0x8a867c, roughness: 0.95 }); M('stanchion', { color: 0x2a2b2d, roughness: 0.14, metalness: 1 }); M('frame', { roughness: 0.42, metalness: 0.25, roughnessMap: scuff }); M('tube', { roughness: 0.42, metalness: 0.25, roughnessMap: scuff });
-  M('glove', { map: gloveMap, roughness: 0.88, roughnessMap: gloveRough, normalMap: gloveNorm, normalScale: new THREE.Vector2(0.42, 0.42), vertexColors: true });
+  M('glove', { map: gloveMap, roughness: 0.88, roughnessMap: gloveRough, normalMap: gloveNorm, normalScale: new THREE.Vector2(0.95, 0.95), vertexColors: true });
   M('sleeve', { map: sleeveMap, roughness: 0.9, roughnessMap: sleeveRough, normalMap: folds, normalScale: new THREE.Vector2(0.66, 0.66), side: THREE.DoubleSide, vertexColors: true });
   M('cuff', { map: cuffMap, roughness: 0.92, roughnessMap: cuffRough, normalMap: cuffNorm, normalScale: new THREE.Vector2(0.68, 0.68), vertexColors: true });
   M('cable', { color: 0x08080a, roughness: 0.5 }); M('plate', { roughness: 0.55 });
@@ -242,6 +243,20 @@ export async function createRider(ctx, bike) {
   const patch = (m, role) => {
     m.onBeforeCompile = (s) => {
       s.fragmentShader = s.fragmentShader.replace('#include <shadowmap_pars_fragment>', pars);
+      if (ctx.probes) { // light and reflections of the alley around the rider, not of one sky for the whole hill
+        Object.assign(s.uniforms, ctx.probes.uniforms);
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PROBE_PARS).replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+        {vec3 wn=inverseTransformDirection(normal,viewMatrix);${role === 'std' ? `
+          #if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP )
+          vec4 seen=around(inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix),uHere.w);
+          radiance=mix(radiance,mix(seen.rgb,radiance*1.35,seen.a),.8*smoothstep(.85,.5,material.roughness));
+          #endif` : `
+          #if defined( RE_IndirectDiffuse )
+          vec3 alley=gathered(wn,uHere.w);alley=mix(vec3(dot(alley,vec3(.3,.59,.11))),alley,.45);
+          iblIrradiance=max(iblIrradiance*.35,${role === 'cloth' ? '1.25' : '.62'}*alley);
+          #endif`}
+        }`);
+      }
       if (role === 'cloth') {
         s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n${specSym} *= 0.44;`);
         s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n{ float _ndv = clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 ); float _sh = pow( 1.0 - _ndv, 2.6 ) * 0.075; float _l = 0.25 + 0.75 * clamp( length( reflectedLight.indirectDiffuse + reflectedLight.directDiffuse ) * 3.0, 0.0, 1.0 ); reflectedLight.indirectDiffuse += diffuseColor.rgb * ( _sh * _l ); }`);
@@ -419,7 +434,9 @@ function paintGlove(g, base, acc, isWhiteStyle = false) { // crisp off-white bac
       t.lerp(darkPalm, palmMix * 0.88);
       const knuckleSeam = Math.max(0, 1 - Math.abs(z + 0.072) / 0.0055);
       const wristTrim = sm(0.004, 0.022, z);
-      t.multiplyScalar(1 - knuckleSeam * 0.16 - wristTrim * 0.42);
+      const sx = x * (g.userData.side || 1), bone = Math.max(0, 1 - Math.abs(((sx + 0.05) % 0.021) - 0.0105) / 0.0028) * sm(-0.025, -0.045, z) * sm(-0.085, -0.07, z); // stitching between the bones of the hand
+      const strap = sm(-0.034, -0.030, z) * (1 - sm(-0.012, -0.008, z)), pad = sm(-0.062, -0.066, z) * (1 - sm(-0.088, -0.084, z)); // closing strap and knuckle guard
+      t.lerp(darkPalm, Math.max(strap * 0.8, pad * 0.62)); t.multiplyScalar(1 - knuckleSeam * 0.3 - wristTrim * 0.42 - bone * 0.34);
       t.multiplyScalar(0.95 + 0.08 * n24(x * 12, z * 12));
     } else {
       if (y < 0) t.multiplyScalar(0.55);

@@ -2,6 +2,11 @@ import {buildPlanks} from './planks.js';
 import {buildSheets} from './sheets.js';
 import {findRoosts} from './roosts.js';
 import {createTracks} from './tyres.js';
+import { loadProbes } from './probes.js';
+import { createFarShadow } from './farshadow.js';
+import { createGrass } from './grass.js';
+import { createCrowd } from './crowd.js';
+import { addHills } from './hills.js';
 import {addSprigs} from './sprigs.js';
 import {createFlight} from './flight.js';
 import {collectPerches, createInsects} from './insects.js';
@@ -42,10 +47,12 @@ export async function create(ctx) {
   T.sun = [Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw)*Math.cos(pitch)];
   T.sunE = power;
   const px = quality === 'high' ? 1024 : 512;
-  const [arrays, leaves, sky, ...raw] = await Promise.all([loadArrays(ctx, dir, px), loadLeaves(ctx, dir), makeSky(ctx, dir, T), ...Array.from({ length: T.files }, (_, i) => assets.binary(`${dir}geo${i}.bin`).then(gunzip))]);
+  const [probes, arrays, leaves, sky, ...raw] = await Promise.all([loadProbes(ctx, dir, T.len), loadArrays(ctx, dir, px), loadLeaves(ctx, dir), makeSky(ctx, dir, T), ...Array.from({ length: T.files }, (_, i) => assets.binary(`${dir}geo${i}.bin`).then(gunzip))]);
   const tyres=createTracks(THREE);
-  const uniforms = { tyres:tyres.uniform, airTravel: { value: new THREE.Vector2() }, shadowC: { value: new THREE.Vector3() }, shadowR: { value: 24 } };
-  const material = makeMaterial(ctx, arrays, T, uniforms), leafMat = makeMaterial(ctx, arrays, T, uniforms, leaves), casterMat = new THREE.MeshBasicMaterial({ color: 0 }), meshes = [], casters = [];
+  ctx.probes = probes;
+  const dirv = new THREE.Vector3(...T.sun), casters = [], leafy = [], half = { low: 18, medium: 24, high: 28 }[quality] || 24;
+  const uniforms = { probes: probes.uniforms, far: { uFar: { value: null }, uFarM: { value: new THREE.Matrix4() }, uFarOn: { value: 0 } }, sunSpan: { value: new THREE.Vector2(2 * half, 1 / 139) }, tyres:tyres.uniform, airTravel: { value: new THREE.Vector2() }, shadowC: { value: new THREE.Vector3() }, shadowR: { value: 24 } };
+  const material = makeMaterial(ctx, arrays, T, uniforms), leafMat = makeMaterial(ctx, arrays, T, uniforms, leaves), casterMat = new THREE.MeshBasicMaterial({ color: 0 }), meshes = [];
   material.userData.opaqueBuilding=true;
   const perches=[];
   for (const c of T.chunks) {
@@ -71,7 +78,7 @@ export async function create(ctx) {
     m.position.set(...c.o); m.scale.setScalar(c.sc); m.receiveShadow = !c.cast; m.userData = c; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m);
     if (c.cast) { // simple solids that only exist for the shadow map: nothing is drawn in the colour pass
       m.castShadow = true; g.setDrawRange(0, 0); m.onBeforeShadow = () => g.setDrawRange(0, Infinity); m.onAfterShadow = () => g.setDrawRange(0, 0); casters.push(m);
-    } else { if (c.fol) { m.castShadow = true; m.customDepthMaterial = leafMat.userData.depth; } meshes.push(m); }
+    } else { if (c.fol) { m.castShadow = true; m.customDepthMaterial = leafMat.userData.depth; if (!c.lod) leafy.push(m); } meshes.push(m); }
   }
   raw.length = 0;
 
@@ -80,14 +87,18 @@ export async function create(ctx) {
   const flight=createFlight(ctx,findRoosts(S,perches));
   addCurbs(THREE, scene, S, T, material);
   // Sun light with a shadow box that follows the rider and snaps to whole shadow texels.
-  const half = { low: 18, medium: 24, high: 30 }[quality] || 24, size = { low: 1024, medium: 1536, high: 4096 }[quality] || 1536;
-  const dirv = new THREE.Vector3(...T.sun), light = new THREE.DirectionalLight(new THREE.Color(1, .675, .38), T.sunE * 1.12), cam = light.shadow.camera;
+  const size = { low: 1024, medium: 1536, high: 3584 }[quality] || 1536;
+  const light = new THREE.DirectionalLight(new THREE.Color(1, .675, .38), T.sunE * 1.12), cam = light.shadow.camera;
   light.castShadow = true; light.shadow.mapSize.set(size, size); Object.assign(cam, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 140 });
   light.shadow.bias = -.0004; light.shadow.normalBias = .035; light.shadow.radius = 1.6; scene.add(light, light.target);
   const R = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dirv).normalize(), U = new THREE.Vector3().crossVectors(dirv, R), c = new THREE.Vector3(), step = 2 * half / size;
+  const far = createFarShadow(ctx, dirv, casters, leafy, leafMat.userData.depth); Object.assign(uniforms.far.uFar, far.uniforms.uFar); uniforms.far.uFarM = far.uniforms.uFarM; uniforms.far.uFarOn = far.uniforms.uFarOn;
+  addHills(ctx, T);
+  const [grass, crowd] = await Promise.all([createGrass(ctx, dir, T, uniforms.airTravel, tyres.uniform), createCrowd(ctx, dir, probes)]);
   uniforms.shadowR.value = half; let zoneMask = -1;
   const update = (dt, state) => {
     tyres.update(dt,state);
+    probes.update(state); far.update(state); grass(state); crowd(state);
     const f = state.forward; c.copy(state.position); if (f) c.addScaledVector(f, half * .62);
     const a = Math.round(c.dot(R) / step) * step, b = Math.round(c.dot(U) / step) * step, d = c.dot(dirv);
     c.set(0, 0, 0).addScaledVector(R, a).addScaledVector(U, b).addScaledVector(dirv, d); light.target.position.copy(c); light.position.copy(c).addScaledVector(dirv, 80); uniforms.shadowC.value.copy(c);

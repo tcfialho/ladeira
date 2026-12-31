@@ -1238,6 +1238,14 @@
       "status": "INTEGRADO",
       "before": "",
       "after": ""
+    },
+    {
+      "title": "Realismo gráfico — 12 melhorias globais",
+      "description": "Luz por vértice recalculada com rebatimento (128 raios), reflexos locais nas poças, vidro e metal, segunda sombra para a distância e sombra suave no High, mofo e escorridos contínuos, variação de tijolo e cimento, umidade nas canaletas, encostas vizinhas com casas, 190 pessoas em 3D ao lado da pista e nas lajes (reagem à passagem), 77 mil tufos de mato, névoa mais marcada nos feixes de sol, luvas e mangas que recebem a luz do beco. Exposição e cor do sol preservadas. Custo por quadro contra adf8237, renderizador por software (SwiftShader), 480 × 854, uma rodada: High +4,1%, +5,2%, +5,7% e +4,9% (40, 350, 595 e 800 m); Low +5,1%, +6,5%, +5,0% e +5,1% (95, 350, 595 e 800 m). Descida do robô idêntica: 77,5 s, sem quedas. Sem erros de shader ou console em Low na abertura normal. Público não aparece em janelas nem portas. REVIEW_REQUIRED: FPS em GPU real e celular, avaliação em movimento e julgamento visual independente. Capturas não arquivadas no repositório.",
+      "date": "30/12/2026 -0300",
+      "status": "INTEGRADO",
+      "before": "",
+      "after": ""
     }
   ]
 }

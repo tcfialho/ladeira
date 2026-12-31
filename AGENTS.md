@@ -73,3 +73,10 @@ O renderer atual é Three.js com **WebGL**, shaders e pós-processamento própri
 - `tools/servidor.py`: servidor local; `tools/candidatas.py`: gestão de cópias e pareceres; `tools/avaliacao.py`: registro de avaliações; `tools/escalonamento.py`: auxílio à revisão estratégica. Consulte `--help`; ferramentas não aprovam nem integram sozinhas.
 - Cadernos em `~/Downloads/`: `Particulas-Ambiente.pdf`, `Camera-Acabamento (1).pdf`, `Agua-Movimento.pdf`, `Fachada-Velocidade.pdf`, `Chao-Vivo (1).pdf`, `Ceu-Chuva (1).pdf`. Consulte também suas limitações e condições de aplicação. A leitura textual integral dos seis cadernos foi concluída; as ilustrações não foram examinadas individualmente, e há sobreposição de palavras na extração de Água. Os custos dos cadernos são estimativas, não medições do jogo.
 - O benchmark existente em `game/src/perf/bench.js` e as capturas por posição no jogo podem apoiar verificações; registre configurações e limitações. As fotos reais mencionadas na conversa ainda não foram localizadas com evidência na pasta do jogo.
+
+## Luz, reflexos, público e mato (30/12/2026)
+
+- `tools/luz/`: recalcula, fora do jogo, a luz por vértice de `geo0–4.bin.json` e a tabela de reflexos locais `reflexos.png` (compilar `luz.c`; uso: `node bake.mjs <game/assets/world/> [raios]`, com as dependências em `NODE_DEPS`). Rode uma única vez a partir dos arquivos originais do commit `adf8237`: o nível geral é normalizado pelo existente, e repetir sobre o resultado acumula erro. Brilho geral, exposição e cor do sol ficam como estavam.
+- `tools/publico/`: `pack.mjs` converte pessoas GLB em malhas leves com poses (`gente*`), `place.mjs` distribui público e tufos de mato (`publico.json`, `mato.bin.json`); rode-o depois de `tools/luz`.
+- No jogo: `src/world/probes.js` (reflexos e luz do beco), `farshadow.js` (sombra distante), `grass.js`, `crowd.js`, `hills.js` (encostas vizinhas). Quantidades e alcances variam por nível de qualidade.
+- Pessoas geradas com o ara3d (código MIT; corpos MakeHuman CC0; movimentos CMU mocap).
