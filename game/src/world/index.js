@@ -59,9 +59,9 @@ export async function create(ctx) {
       if(shoots){shoots.userData=c;scene.add(shoots);meshes.push(shoots);}
     }
     if(!c.cast && !c.fol && !c.lod){
-      const paving=buildPavement(THREE,g,c,arrays,material,T,tyres.uniform,ctx.isFluid);
+      const paving=buildPavement(THREE,g,c,arrays,material,T,tyres.uniform,quality);
       if(paving){scene.add(paving);meshes.push(paving);}
-      const walls=buildMasonry(THREE,g,c,arrays,material,T,ctx.isFluid);
+      const walls=buildMasonry(THREE,g,c,arrays,material,T,quality);
       if(walls){scene.add(walls);meshes.push(walls);}
       const sheets=buildSheets(THREE,g,c,material);
       if(sheets){scene.add(sheets);meshes.push(sheets);}
@@ -80,7 +80,7 @@ export async function create(ctx) {
   const flight=createFlight(ctx,findRoosts(S,perches));
   addCurbs(THREE, scene, S, T, material);
   // Sun light with a shadow box that follows the rider and snaps to whole shadow texels.
-  const half = { low: 18, medium: 24, high: 30 }[quality] || 24, size = { low: 1024, medium: 1536, high: ctx.isFluid ? 3072 : 4096 }[quality] || 1536;
+  const half = { low: 18, medium: 24, high: 30 }[quality] || 24, size = { low: 1024, medium: 1536, high: 4096 }[quality] || 1536;
   const dirv = new THREE.Vector3(...T.sun), light = new THREE.DirectionalLight(new THREE.Color(1, .675, .38), T.sunE * 1.12), cam = light.shadow.camera;
   light.castShadow = true; light.shadow.mapSize.set(size, size); Object.assign(cam, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 140 });
   light.shadow.bias = -.0004; light.shadow.normalBias = .035; light.shadow.radius = 1.6; scene.add(light, light.target);

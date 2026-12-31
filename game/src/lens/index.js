@@ -1,4 +1,4 @@
-import { gpuName } from '../perf/device.js';
+import { isDiscrete, isPhone } from '../perf/device.js';
 import {createVelocityPass} from './velocity.js';
 import {makeGrade} from './grade.js';
 // The GoPro: moves the camera, renders the scene and turns it into action-camera footage.
@@ -12,6 +12,8 @@ const LEVELS = {
   medium: { maxPixels: 1.20e6, supersample: 1.1, samples: 4, taps: 6, ghosts: false, packed: true },
   high:   { maxPixels: 8.30e6, supersample: 2.1, samples: 4, taps: 10, ghosts: false, packed: false },
 };
+
+const MIN_PIXELS = 1920 * 1080;
 
 const DEFAULTS = {
   hfov: 115,            // degrees across the screen, landscape
@@ -39,51 +41,30 @@ export async function create(ctx) {
   const contact=.34;
   // Static opaque surfaces share their exact geometry with the colour pass.
   // Fill depth first so covered walls never run the expensive lighting shader.
-  const DEPTH_LAYER=1;
   // Submit depth and colour together so MSAA resolves only once. Children
   // inherit zone visibility and the exact transform of their opaque parent.
-  const depthOnly=ctx.quality==='high' ? new THREE.MeshBasicMaterial({colorWrite:false}) : null;
+  const depthOnly=new THREE.MeshBasicMaterial({colorWrite:false});
+  depthOnly.onBeforeCompile=shader=>{shader.vertexShader='invariant gl_Position;\n'+shader.vertexShader;};
   const depthMeshes=[];
-  if(depthOnly && !ctx.isFluid){
-    const surfaces=[];
-    scene.traverse(object=>{
-      if(object.isMesh && object.material.userData.opaqueBuilding)surfaces.push(object);
-    });
-    for(const surface of surfaces){
-      const depthMesh=new THREE.Mesh(surface.geometry,depthOnly);
-      depthMesh.matrixAutoUpdate=false;
-      depthMesh.renderOrder=-100;
-      surface.add(depthMesh);
-      depthMeshes.push(depthMesh);
-    }
-  }
-  if(ctx.isFluid)scene.traverse(object=>{
-    if(object.isMesh && object.material.userData.opaqueBuilding)object.layers.enable(DEPTH_LAYER);
+  const surfaces=[];
+  scene.traverse(object=>{
+    if(object.isMesh && object.material.userData.opaqueBuilding)surfaces.push(object);
   });
-  function renderDepth(){
-    const mask=camera.layers.mask, override=scene.overrideMaterial;
-    const shadow=renderer.shadowMap, auto=shadow.autoUpdate, pending=shadow.needsUpdate;
-    try{
-      shadow.autoUpdate=shadow.needsUpdate=false;
-      camera.layers.set(DEPTH_LAYER);
-      scene.overrideMaterial=depthOnly;
-      renderer.render(scene,camera);
-    }finally{
-      camera.layers.mask=mask;
-      scene.overrideMaterial=override;
-      shadow.autoUpdate=auto;
-      shadow.needsUpdate=pending;
-    }
+  for(const surface of surfaces){
+    const depthMesh=new THREE.Mesh(surface.geometry,depthOnly);
+    depthMesh.matrixAutoUpdate=false;
+    depthMesh.renderOrder=-100;
+    const {selectDetail}=surface.userData;
+    if(selectDetail)depthMesh.onBeforeRender=(_renderer,_scene,view)=>selectDetail(view);
+    surface.add(depthMesh);
+    depthMeshes.push(depthMesh);
   }
   const rig = createRig(THREE, events, params);
   const gl = renderer.getContext();
-  // Raptor Lake-P shares bandwidth with the CPU. Keep native output, 4x MSAA
-  // and temporal resolve. Avoid resampling the same output twice.
-  const isRaptorLake = /Intel.*RPL-P/i.test(gpuName(gl));
+  const discrete = isDiscrete(gl), phone = isPhone();
   const hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
   const canPack = !!gl.getExtension('EXT_color_buffer_float');
 
-  let lastFixed=false;
   let level = LEVELS[ctx.quality] ?? LEVELS.medium, renderScale = 1;
   let outW = 1, outH = 1, w = 1, h = 1, targets = null, frame = 0, dirt = params.dirt, reset = true;
 
@@ -122,7 +103,7 @@ export async function create(ctx) {
   const resolve=mat(S.quadVert,S.temporalFrag,{
     tCurrent:null,tDepth:null,tVelocity:null,tHistory:null,uLastProjection:new THREE.Matrix4(),
     uNearFar:vec2(),uPixel:vec2(),uTanHalf:vec2(),uFrame:0,uReset:1,uContact:contact,uJitter:jitter,
-  },{...base,AO_SLICES:ctx.isFluid?1:3});
+  },{...base,AO_SLICES:3});
 
   const pre = mat(S.quadVert, S.prefilterFrag, { tSrc: null, uTexel: vec2() });
   const down = mat(S.quadVert, S.downFrag, { tSrc: null, uTexel: vec2() });
@@ -152,19 +133,16 @@ export async function create(ctx) {
   function build() {
     if (targets) for (const t of [targets.scene, targets.ldr, ...targets.down, ...targets.up, ...targets.temporal]) { t.depthTexture?.dispose(); t.dispose(); }
     const pixels = outW * outH;
-    const budget = (isRaptorLake || ctx.isFluid) && level === LEVELS.high
-      ? Math.min(level.maxPixels, pixels)
-      : level.maxPixels;
-    const adaptiveScale = Math.min(level.supersample, Math.sqrt(budget / pixels)) * renderScale;
-    const s = (ctx.resolution.fixed && (isRaptorLake || ctx.isFluid || level !== LEVELS.high)) ? 1 : Math.max(adaptiveScale, Math.sqrt(ctx.resolution.minimumPixels / pixels));
+    const full = level === LEVELS.high;
+    // Shared-memory GPUs get the native picture: with 4x MSAA and the temporal resolve, more pixels show little.
+    const budget = full && !discrete ? Math.min(pixels, level.maxPixels) : phone || full ? level.maxPixels : level.maxPixels * 1.35;
+    const floor = full && !phone ? Math.sqrt(MIN_PIXELS / pixels) : 0;   // small windows are drawn as large as 1080p
+    const s = Math.max(Math.min(level.supersample, Math.sqrt(budget / pixels)), floor) * renderScale;
     w = Math.max(16, Math.round(outW * s)); h = Math.max(16, Math.round(outH * s));
-    if (!ctx.resolution.fixed && w*h < ctx.resolution.minimumPixels) {
-      h = Math.ceil(ctx.resolution.minimumPixels / w);
-    }
     // 11-bit float needs half the bandwidth of half float, and the scene has no use for alpha.
     const type = !hdr ? THREE.UnsignedByteType : level.packed && canPack ? THREE.UnsignedInt101111Type : THREE.HalfFloatType;
     const depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
-    const sceneRT = target(w, h, type, { depthBuffer: true, samples: ctx.isFluid && hdr && level===LEVELS.high ? 0 : Math.min(level.samples, renderer.capabilities.maxSamples), depthTexture });
+    const sceneRT = target(w, h, type, { depthBuffer: true, samples: Math.min(level.samples, renderer.capabilities.maxSamples), depthTexture });
     const downs = [4, 8, 16, 32].map((d) => target(w / d, h / d, type));
     hasHistory=false;
     const temporal=hdr?[target(w,h,THREE.HalfFloatType),target(w,h,THREE.HalfFloatType),
@@ -182,8 +160,7 @@ export async function create(ctx) {
 
   function measure() {
     const b = renderer.getDrawingBufferSize(vec2());
-    if (targets && b.x === outW && b.y === outH && lastFixed===ctx.resolution.fixed) return;
-    lastFixed=ctx.resolution.fixed;
+    if (targets && b.x === outW && b.y === outH) return;
     outW = Math.max(1, b.x); outH = Math.max(1, b.y);
     build();
   }
@@ -280,12 +257,7 @@ export async function create(ctx) {
         camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       }
       renderer.setRenderTarget(T.scene);
-      if(ctx.isFluid){
-        renderDepth();
-        renderer.autoClear=false;
-      }
       renderer.render(scene, camera);
-      renderer.autoClear=true;
       api.sceneInfo.calls = info.calls - calls0; api.sceneInfo.triangles = info.triangles - tris0;
       const shadowAuto = renderer.shadowMap.autoUpdate;
       renderer.shadowMap.autoUpdate = false;
@@ -374,7 +346,7 @@ export async function create(ctx) {
       for (const t of [targets.scene, targets.ldr, ...targets.down, ...targets.up, ...targets.temporal, ...meters]) { t.depthTexture?.dispose(); t.dispose(); }
       for (const m of [pre, down, up, meter, resolve, lens, video]) m.dispose();
       for(const mesh of depthMeshes)mesh.removeFromParent();
-      depthOnly?.dispose();velocity?.dispose(); grade.dispose(); noise.dispose(); blue.dispose(); dirtTex.dispose(); quad.geometry.dispose();
+      depthOnly.dispose();velocity?.dispose(); grade.dispose(); noise.dispose(); blue.dispose(); dirtTex.dispose(); quad.geometry.dispose();
     },
   };
   return api;

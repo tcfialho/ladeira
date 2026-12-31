@@ -11,7 +11,7 @@ export async function loadArrays({ THREE, assets, renderer, quality }, dir, px) 
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min({ low: 2, medium: 4, high: 16 }[quality], renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true;
     t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t;
   };
-  const [color, nr, height, scans, rooms] = await Promise.all([load('color', true), load('nr', false), load('height', false),loadScans({THREE,assets,renderer},dir),loadRooms({THREE,assets},dir)]); return { color, nr, height, rooms, ...scans };
+  const [color, nr, height, scans, rooms] = await Promise.all([load('color', true), load('nr', false), load('height', false),loadScans({THREE,assets,renderer,quality},dir),loadRooms({THREE,assets},dir)]); return { color, nr, height, rooms, ...scans };
 }
 export async function loadLeaves({ THREE, assets, renderer, quality }, dir) {
   const get = async (n) => createImageBitmap(await (await fetch(assets.base + dir + n)).blob(), { colorSpaceConversion: 'none' }), [c, a] = await Promise.all([get('leaf.jpg'), get('leaf_a.png')]);
@@ -30,7 +30,7 @@ const LEAF_BEND = `
   transformed+=displacement/max(.001,length(modelMatrix[0].xyz));
 `;
 
-export function makeMaterial({ THREE, quality, isFluid }, arrays, T, shared, leaves = null) {
+export function makeMaterial({ THREE, quality }, arrays, T, shared, leaves = null) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, side: leaves ? THREE.DoubleSide : THREE.FrontSide });
   const style=[3.4,.28,.75];
   const glass=[.25,.45,1.];
@@ -39,12 +39,13 @@ export function makeMaterial({ THREE, quality, isFluid }, arrays, T, shared, lea
   const decay=.83;
   const sunAir = [.019,.235];
   const U = { uTyres:shared.tyres, uAirTravel:shared.airTravel, uAir:{value:new THREE.Vector2(...sunAir)}, uDecay:{value:decay}, uFill:{value:skyFill},uSoil:{value:new THREE.Vector3(...soil)},uRooms:{value:arrays.rooms},uGlass:{value:new THREE.Vector3(...glass)},uStyle:{value:new THREE.Vector3(...style)},uScan:{value:arrays.scanColor},uMicro:{value:arrays.scanDetail}, uCol: { value: arrays.color }, uNr: { value: arrays.nr }, uHgt: { value: arrays.height }, uShC: shared.shadowC, uShR: shared.shadowR, uLeaf: { value: leaves }, uEM: { value: T.em } };
-  m.defines = { ...m.defines, AIR_TAPS:isFluid?3:12, W_LOW: quality === 'low' ? 1 : 0 }; if (leaves) {
+  m.defines = { ...m.defines, AIR_TAPS: 12, POM_STEPS: { low: 8, medium: 14 }[quality] || 20, W_LOW: quality === 'low' ? 1 : 0 }; if (leaves) {
     m.defines.W_FOL = 1;
   }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      invariant gl_Position;
       ${leaves ? TYRE_BEND : ""}
       uniform vec2 uAirTravel;
       #ifndef W_FOL
@@ -79,6 +80,9 @@ export function makeMaterial({ THREE, quality, isFluid }, arrays, T, shared, lea
       precision highp sampler2DArray;uniform sampler2DArray uScan,uMicro,uRooms;uniform vec3 uGlass,uSoil;uniform vec2 uAir,uAirTravel;uniform float uFill,uDecay;uniform vec3 uStyle;uniform sampler2DArray uCol;uniform sampler2DArray uNr;uniform sampler2DArray uHgt;uniform vec3 uShC;uniform float uShR;uniform float uEM;
       varying vec2 wUv;centroid varying vec4 wTint;centroid varying vec2 wH;centroid varying vec4 wBake;varying vec3 wPos;varying vec3 wNor;flat varying vec2 wLay;vec3 wNr;float wRough;varying vec4 cameraShadow;float wSh=1.;uniform sampler2D uLeaf;
       // Layer 14 is shared with crash pads. Restrict this to the two enamel finishes.
+      // Mip level between the long and the short side of the pixel footprint. Heights are read with it: one
+      // trilinear tap where textureGrad may take sixteen. Colour and normals keep the anisotropic filter.
+      float reliefLod(vec2 dx,vec2 dy,float size){return max(0.,.25*log2(max(1e-12,dot(dx,dx)*dot(dy,dy))*size*size*size*size));}
       bool enamelRail(){
         if(abs(wLay.x-14.)>.1 || abs(wLay.y*255.-70.)>.25 || abs(wTint.a*255.-230.)>1.)return false;
         vec3 paint=wTint.rgb*127.5;
@@ -123,7 +127,9 @@ export function makeMaterial({ THREE, quality, isFluid }, arrays, T, shared, lea
 
       // Fachada-Velocidade #08-#11: Physical height-map POM (6 steps + 2 binary refinements) using real Displacement array + textureGrad
       #if W_LOW == 0
-      if(!isPad&&wLay.y<.85&&(isFloorMat||(alleyWall&&isBrick))&&vViewPosition.z<16.){
+      // Riding slabs trace their own scan further down, which covers this layer almost entirely.
+      bool isSlab=isFloorMat&&up>.58&&street.x>0.&&street.w>0.;
+      if(!isPad&&wLay.y<.85&&((isFloorMat&&!isSlab)||(alleyWall&&isBrick))&&vViewPosition.z<16.){
         float pomFade=1.-smoothstep(7.,16.,vViewPosition.z);
         vec3 vdP=normalize(wPos-cameraPosition);
         vec3 tX=abs(wNor.y)>.6?vec3(1.,0.,0.):normalize(vec3(-wNor.z,0.,wNor.x));
@@ -133,16 +139,17 @@ export function makeMaterial({ THREE, quality, isFluid }, arrays, T, shared, lea
         float pScale=(isBrick?.018:(isAsphalt?.010:.011))*pomFade;
         vec2 dxUv=dFdx(wUv),dyUv=dFdy(wUv);
         vec2 stepUv=pDir*pScale/6.;
-        float curLayer=1.,hVal=textureGrad(uHgt,vec3(wUv,wLay.x),dxUv,dyUv).r;
+        float curLayer=1.,reliefMip=reliefLod(dxUv,dyUv,float(textureSize(uHgt,0).x)),hVal=textureLod(uHgt,vec3(wUv,wLay.x),reliefMip).r;
         vec2 uCur=wUv;
         for(int pi=0;pi<6;pi++){
-          if(hVal<curLayer){uCur-=stepUv;curLayer-=1./6.;hVal=textureGrad(uHgt,vec3(uCur,wLay.x),dxUv,dyUv).r;}
+          if(hVal>=curLayer)break;
+          uCur-=stepUv;curLayer-=1./6.;hVal=textureLod(uHgt,vec3(uCur,wLay.x),reliefMip).r;
         }
         // 2-step binary refinement (#11)
         vec2 bStep=stepUv*.5;float bLayer=.5/6.;
         for(int bi=0;bi<2;bi++){
           vec2 uMid=uCur+bStep;
-          float hMid=textureGrad(uHgt,vec3(uMid,wLay.x),dxUv,dyUv).r;
+          float hMid=textureLod(uHgt,vec3(uMid,wLay.x),reliefMip).r;
           if(hMid>curLayer+bLayer){uCur=uMid;curLayer+=bLayer;}
           bStep*=.5;bLayer*=.5;
         }
@@ -417,17 +424,23 @@ export function makeMaterial({ THREE, quality, isFluid }, arrays, T, shared, lea
         vec2 travel=dir*fade*(isBrick?.056:.094)/span;
         float refHeight=isBrick?.82:.525;
         float lo=0.,hi=1.;
-        for(int probe=1;probe<=20;probe++){
-          float t=float(probe)/20.;
+        // Past the fade there is no relief to trace. Nearer, a step shorter than a
+        // pixel adds nothing: spend only as many as the offset covers on screen.
+        float probes=clamp(ceil(length(travel)/max(1e-6,max(length(dx),length(dy)))),4.,float(POM_STEPS));
+        if(fade>0.){
+        float mip=reliefLod(dx,dy,float(textureSize(uMicro,0).x));
+        for(float probe=1.;probe<=probes;probe++){
+          float t=probe/probes;
           vec2 probeUV=detailUV+travel*(1.-refHeight-t);
-          float height=textureGrad(uMicro,vec3(probeUV,layer),dx,dy).a;
+          float height=textureLod(uMicro,vec3(probeUV,layer),mip).a;
           if(height>=1.-t){hi=t;break;}
           lo=t;
         }
         for(int refine=0;refine<4;refine++){
           float t=(lo+hi)*.5;
-          float height=textureGrad(uMicro,vec3(detailUV+travel*(1.-refHeight-t),layer),dx,dy).a;
+          float height=textureLod(uMicro,vec3(detailUV+travel*(1.-refHeight-t),layer),mip).a;
           if(height>=1.-t)hi=t;else lo=t;
+        }
         }
         vec2 uv=detailUV+travel*(1.-refHeight-hi);
         vec3 scan=textureGrad(uScan,vec3(uv,layer),dx,dy).rgb;
@@ -517,16 +530,20 @@ export function makeMaterial({ THREE, quality, isFluid }, arrays, T, shared, lea
         vec2 travel=ray*fade*(isAsphalt?.0022:.004);
         // Refine the first crossing instead of snapping to an 18th of the relief.
         float lo=0.,hi=1.;
-        for(int layer=1;layer<=18;layer++){
-          float t=float(layer)/18.;
-          float height=textureGrad(uMicro,vec3(detailUV+travel*(.45-t),coord.z),dx,dy).a;
+        float layers=clamp(ceil(length(travel)/max(1e-6,max(length(dx),length(dy)))),3.,float(POM_STEPS));
+        if(fade>0.){
+        float mip=reliefLod(dx,dy,float(textureSize(uMicro,0).x));
+        for(float layer=1.;layer<=layers;layer++){
+          float t=layer/layers;
+          float height=textureLod(uMicro,vec3(detailUV+travel*(.45-t),coord.z),mip).a;
           if(height>=1.-t){hi=t;break;}
           lo=t;
         }
         for(int stepIndex=0;stepIndex<4;stepIndex++){
           float t=(lo+hi)*.5;
-          float height=textureGrad(uMicro,vec3(detailUV+travel*(.45-t),coord.z),dx,dy).a;
+          float height=textureLod(uMicro,vec3(detailUV+travel*(.45-t),coord.z),mip).a;
           if(height>=1.-t)hi=t;else lo=t;
+        }
         }
         coord.xy+=travel*(.45-hi);
         vec3 scan=textureGrad(uScan,coord,dx,dy).rgb;
@@ -799,18 +816,21 @@ export function makeMaterial({ THREE, quality, isFluid }, arrays, T, shared, lea
         vec3 ray = (wPos-cameraPosition)*(reach/rayLength);
         vec3 origin = cameraPosition-vec3(uAirTravel.x,0.,uAirTravel.y)*.46;
         float jitter = fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+        // A surface two metres away does not need the taps of a view down the whole
+        // alley. Wider spacing than 20 cm shows the jitter as a dot pattern.
+        int taps=int(clamp(ceil(reach*1.25),1.,float(AIR_TAPS)));
         for(int segment=0;segment<4;segment++){
           vec3 airPoint=origin+ray*((float(segment)+.5)/4.);
           float eddy=sin(dot(airPoint,vec3(.53,.32,.29)));
           float density=1.+.24*eddy+.17*sin(dot(airPoint,vec3(-.31,.49,.66))+eddy);
           float sunlight=0.;
-          for(int tap=0;tap<AIR_TAPS;tap++){
-            vec3 coord=start+delta*((float(segment*AIR_TAPS+tap)+jitter)/float(4*AIR_TAPS));
+          for(int tap=0;tap<taps;tap++){
+            vec3 coord=start+delta*((float(segment*taps+tap)+jitter)/float(4*taps));
             sunlight+=texture(directionalShadowMap[0],coord);
           }
           scatter+=sunlight*density;
         }
-        float depth = scatter * reach / float(4*AIR_TAPS);
+        float depth = scatter * reach / float(4*taps);
         // Keep separation on long sunlit approaches while retaining shafts near openings.
         depth *= 1. - .22*smoothstep(10.,23.,rayLength);
         outgoingLight = outgoingLight * exp(-.013*depth) +

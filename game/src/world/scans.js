@@ -1,7 +1,8 @@
 // CC0 material scans from Poly Haven. Store roughness alongside tangent-space XY.
-export async function loadScans({THREE, assets, renderer}, dir) {
+export async function loadScans({THREE, assets, renderer, quality}, dir) {
   const names = ['cracked_concrete','asphalt_floor','concrete_floor_01','plastered_wall','forest_floor','brick_terracota','reboco_descascado','weathered_planks'];
-  const size = 2048, stride = size*size*4;
+  // Half the side is a quarter of the memory, which is what a phone runs out of first.
+  const size = quality==='high' ? 2048 : 1024, stride = size*size*4;
   const color = new Uint8Array(stride*names.length), detail = new Uint8Array(color.length);
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -10,7 +11,7 @@ export async function loadScans({THREE, assets, renderer}, dir) {
     const response = await fetch(assets.base+dir+name+'_2k.jpg');
     if(!response.ok) throw new Error('Material '+name+' '+response.status);
     const bitmap = await createImageBitmap(await response.blob(),{colorSpaceConversion:'none'});
-    context.drawImage(bitmap,0,0);
+    context.drawImage(bitmap,0,0,size,size);
     bitmap.close();
     return context.getImageData(0,0,size,size).data;
   }
@@ -32,7 +33,7 @@ export async function loadScans({THREE, assets, renderer}, dir) {
     t.minFilter=THREE.LinearMipmapLinearFilter;
     t.magFilter=THREE.LinearFilter;
     t.generateMipmaps=true;
-    t.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+    t.anisotropy=Math.min(quality==='low'?8:16,renderer.capabilities.getMaxAnisotropy());
     t.onUpdate=()=>{t.image.data=null;t.onUpdate=null;};
     t.needsUpdate=true;
     return t;

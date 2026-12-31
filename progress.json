@@ -1230,6 +1230,14 @@
       "status": "INTEGRADO",
       "before": "",
       "after": ""
+    },
+    {
+      "title": "Desempenho — mesma imagem com menos trabalho, e Gráficos só com Auto, Low, Medium e High",
+      "description": "Paredes e lajes em células com nível de detalhe e descarte fora da câmera (de 2,8 a 7,4 milhões para 0,8 a 1,5 milhão de triângulos), relevo traçado com um toque trilinear e passos conforme o tamanho na tela, pré-passe de profundidade em todos os níveis. High em 7 trechos, 960 × 540, renderizador por software (SwiftShader): tempo por quadro 1,19 a 2,28 vezes menor, 1,89 no total; PSNR de 40 a 61 dB contra a versão anterior. Saem o modo Fluido e as resoluções fixas; Auto ajusta resolução e nível com meta de 60 FPS no PC e 30 no celular. REVIEW_REQUIRED: FPS em GPU real (Intel RPL-P, RTX 4050 e celular) não medido. Capturas não arquivadas.",
+      "date": "30/12/2026 -0300",
+      "status": "INTEGRADO",
+      "before": "",
+      "after": ""
     }
   ]
 }

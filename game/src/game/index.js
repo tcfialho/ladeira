@@ -138,27 +138,11 @@ export function createGame(ctx, { bike, race, input, state, rider, clean }) {
   function settings(from) {
     const s = S().set, out = [], opt = (label, key, list, after) => { const f = h('div', 'opt'), r = h('div', 'seg'); f.append(h('b', '', label), r); for (const [v, t] of list) r.append(btn(t, s[key] === v ? 'sel' : '', () => { s[key] = v; store.write(); applyGear(); sound('tap'); after?.(v); settings(from); })); out.push(f); };
     opt('Som', 'volume', [[0, 'Mudo'], [0.4, 'Baixo'], [0.8, 'Alto']]); opt('Câmera', 'mount', [['helmet', 'Capacete'], ['chest', 'Peito']]); opt('Tremor da câmera', 'shake', [[0.35, 'Leve'], [1, 'Real']]); { const f = h('div', 'opt'), r = h('div', 'seg'); f.append(h('b', '', 'Direção e assistência'), r); r.append(btn('Abrir controles', '', () => { sound('tap'); controls.open(() => settings(from)); })); out.push(f); }
-    opt('Gráficos', 'quality', [['auto', 'Auto'], ['low', 'Leve'], ['medium', 'Médio'], ['high', 'Alto']], (v) => { try { v === 'auto' ? localStorage.removeItem('ladeira.q') : localStorage.setItem('ladeira.q', v); } catch {} out.changed = true; toast('Gráficos', 'Vale quando o jogo abrir de novo'); });
-    const display=h('div','opt'),sizes=h('div','seg'),size=h('span','',ctx.renderSize());
-    size.id='render-size';
-    sizes.id='resolution-options';
-    display.append(h('b','','Resolução'),sizes);
-    for(const [mode,title] of [['auto','Auto'],['1080p','1080p'],['2K','2K'],['4K','4K']]){
-      const button=btn(title,mode===ctx.resolution.mode?'sel':'',()=>{
-        ctx.selectResolution(mode);
-        for(const entry of sizes.children){
-          entry.classList.toggle('sel',entry===button);
-          entry.setAttribute('aria-pressed',entry===button);
-        }
-        sound('tap');
-      });
-      button.setAttribute('aria-pressed',mode===ctx.resolution.mode);
-      sizes.append(button);
-    }
-    const activeQuality={low:'Leve',medium:'Médio',high:'Alto'}[ctx.quality];
-    const note=h('p','keys',activeQuality+(ctx.isFluid?' · Fluido':'')+' · ');
-    note.append(size,ctx.resolution.minimumPixels?' · Auto usa no mínimo os pixels de 1080p.':' · Auto acompanha a janela.',' Resoluções fixas podem exibir faixas.');
-    out.push(display,note);
+    opt('Gráficos', 'quality', [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']]);
+    const apply = (v) => { try { v === 'auto' ? localStorage.removeItem('ladeira.q') : localStorage.setItem('ladeira.q', v); } catch {} store.write(); location.reload(); };
+    const active = ctx.autoQuality ? 'auto' : ctx.quality, wanted = s.quality || 'auto';
+    if (wanted !== active) { const f = h('div', 'opt'), r = h('div', 'seg'); f.append(h('b', '', 'O jogo recarrega para trocar'), r); r.append(btn('Aplicar agora', '', () => { apply(wanted); })); out.push(f); }
+    out.push(h('p', 'keys', { auto: 'Auto ajusta a imagem ao seu aparelho para manter o jogo fluido.', low: 'Low é o mais leve.', medium: 'Medium equilibra imagem e fluidez.', high: 'High usa a imagem completa, sem reduzir a resolução.' }[wanted]));
     const f = h('div', 'opt'), r = h('div', 'seg'); f.append(h('b', '', 'Desempenho'), r); r.append(btn('Testar por 1 minuto', '', () => { home(); api.onPause(false); api.benchmark?.(); })); out.push(f);
     show('list', ...back('Ajustes', from, ...out, h('p', 'keys', 'Materiais e panoramas • Poly Haven (CC0)')));
   }

@@ -1,3 +1,4 @@
+import {cellMesh} from './detail.js';
 import {asphaltCrown} from './relief.js';
 import {scatterChips} from './chips.js';
 // Split only rideable concrete and asphalt. Keep the original authored position
@@ -5,9 +6,10 @@ import {scatterChips} from './chips.js';
 const clamp = x => Math.max(0, Math.min(1, x));
 const fract = x => x - Math.floor(x);
 const [fractureDepth, jointDepth, aggregate]=[.022,.017,.007];
+const CELL=7, STEPS=[1,3], LIMITS={low:[5],medium:[8],high:[12]};
 const density=.105,patchDepth=.003;
 
-export function buildPavement(THREE, source, chunk, scans, material, track, tyres, isFluid) {
+export function buildPavement(THREE, source, chunk, scans, material, track, tyres, quality) {
   const patches=track.rel.patches.filter(p=>Math.abs(p[0]-chunk.z*30-15)<20);
   const attrs = source.attributes, street = attrs.aStreet, layer = attrs.aMat;
   const triangles = source.index.array, selected = [];
@@ -26,7 +28,6 @@ export function buildPavement(THREE, source, chunk, scans, material, track, tyre
   const capacity=count*row*(row+1)/2;
   const g=new THREE.BufferGeometry();
   const vertices=new Float32Array(capacity*3);
-  const indices=new Uint32Array(count*3*splits*splits);
   const channels=['aUv','aMat','aTint','aBake','aStreet'].map(name=>{
     const input=attrs[name], size=input.itemSize;
     const data=new input.array.constructor(capacity*size);
@@ -37,7 +38,7 @@ export function buildPavement(THREE, source, chunk, scans, material, track, tyre
   const px=heights.width;
   const point=i=>new THREE.Vector3().fromBufferAttribute(attrs.position,i).multiplyScalar(chunk.sc).add(offset);
   const offset=new THREE.Vector3(...chunk.o);
-  let vertex=0,index=0;
+  let vertex=0;
   const shared=new Map();
   function sample(a,b,c,u,v,w,A,B,C){
     // Adjacent faces reuse the identical edge samples and averaged normals.
@@ -80,61 +81,54 @@ export function buildPavement(THREE, source, chunk, scans, material, track, tyre
     vertices[vertex*3+2]=z;
     return vertex++;
   }
-  const coarse=isFluid?new Uint32Array(count*12):null;
-  let cursor=0;
-  const grid=new Uint32Array(row*row);
+  const grid=new Uint32Array(row*row), cells=new Map();
   for(let n=0;n<selected.length;n+=3){
     const a=selected[n],b=selected[n+1],c=selected[n+2];
     const A=point(a), B=point(b), C=point(c);
     for(let i=0;i<=splits;i++)for(let j=0;j<=splits-i;j++){
       grid[i*row+j]=sample(a,b,c,splits-i-j,i,j,A,B,C);
     }
-    if(isFluid){
-      // Reuse every third vertex for distant slabs and their shadow proxy.
-      const step=splits/2;
+    const key=Math.floor((A.x+B.x+C.x)/3/CELL)+','+Math.floor((A.z+B.z+C.z)/3/CELL);
+    let cell=cells.get(key);
+    if(!cell)cells.set(key,cell={box:new THREE.Box3(),levels:STEPS.map(()=>[])});
+    cell.box.expandByPoint(A).expandByPoint(B).expandByPoint(C);
+    // The coarse level reuses every third vertex, for distant slabs and for the shadow.
+    STEPS.forEach((step,k)=>{
+      const out=cell.levels[k];
       for(let i=0;i<splits;i+=step)for(let j=0;j<splits-i;j+=step){
         const p=i*row+j;
-        coarse[cursor++]=grid[p];coarse[cursor++]=grid[p+step*row];coarse[cursor++]=grid[p+step];
-        if(i+j+step<splits){
-          coarse[cursor++]=grid[p+step];coarse[cursor++]=grid[p+step*row];coarse[cursor++]=grid[p+step*row+step];
-        }
+        out.push(grid[p],grid[p+step*row],grid[p+step]);
+        if(i+j+step<splits)out.push(grid[p+step],grid[p+step*row],grid[p+step*row+step]);
       }
-    }
-    for(let i=0;i<splits;i++)for(let j=0;j<splits-i;j++){
-      const p=i*row+j;
-      indices[index++]=grid[p];indices[index++]=grid[p+row];indices[index++]=grid[p+1];
-      if(i+j+1<splits){
-        indices[index++]=grid[p+1];indices[index++]=grid[p+row];indices[index++]=grid[p+row+1];
-      }
-    }
+    });
+  }
+  const indices=new Uint32Array(count*3*STEPS.reduce((sum,step)=>sum+(splits/step)**2,0));
+  let index=0;
+  for(const cell of cells.values()){
+    cell.box.expandByScalar(.12);   // crown and relief
+    cell.ranges=cell.levels.map(level=>{
+      const start=index;
+      indices.set(level,start); index+=level.length;
+      return {start,count:level.length};
+    });
   }
   g.setAttribute('position',new THREE.BufferAttribute(vertices.subarray(0,vertex*3),3));
   for(const {data,size,buffer} of channels){
     buffer.array=data.subarray(0,vertex*size);buffer.count=vertex;
   }
-  g.setIndex(new THREE.BufferAttribute(indices,1));
+  // Every level takes its normals from the finest one.
+  g.setIndex([...cells.values()].flatMap(cell=>cell.levels[0]));
   g.computeVertexNormals();
-  g.computeBoundingSphere();
-  if(isFluid){
-    const combined=new Uint32Array(indices.length+coarse.length);
-    combined.set(indices);combined.set(coarse,indices.length);
-    g.setIndex(new THREE.BufferAttribute(combined,1));
-    g.computeBoundingBox();
-  }
-  for(const attribute of [...Object.values(g.attributes),g.index])attribute.onUpload(function(){this.array=null;});
-  const mesh=new THREE.Mesh(g,material);
-  if(isFluid){
-    const full=indices.length,proxy=coarse.length;
-    mesh.onBeforeShadow=()=>g.setDrawRange(full,proxy);
-    mesh.onBeforeRender=(_renderer,_scene,camera)=>{
-      if(g.boundingBox.distanceToPoint(camera.position)>10)g.setDrawRange(full,proxy);
-      else g.setDrawRange(0,full);
-    };
-  }
-  mesh.name='Pavimento '+chunk.z;
-  mesh.castShadow=mesh.receiveShadow=true;
-  mesh.userData=chunk;
   const chips=scatterChips(THREE,g,chunk,density,tyres);
-  if(chips)mesh.add(chips);
-  return mesh;
+  g.setIndex(new THREE.BufferAttribute(indices,1));
+  for(const attribute of [...Object.values(g.attributes),g.index])attribute.onUpload(function(){this.array=null;});
+  const group=new THREE.Group();
+  group.userData=chunk;
+  for(const {box,ranges} of cells.values()){
+    const mesh=cellMesh(THREE,g,material,box,ranges,LIMITS[quality],1);
+    mesh.name='Pavimento '+chunk.z;
+    group.add(mesh);
+  }
+  if(chips)group.add(chips);
+  return group;
 }

@@ -1,7 +1,10 @@
+import {cellMesh} from './detail.js';
 // Use physical dimensions for the scans on both the coarse and the detailed wall.
 const fract = x=>x-Math.floor(x);
 const clamp = x=>Math.min(1,Math.max(0,x));
 const BRICK_SIZE=3, RENDER_SIZE=1.8;
+// Quads of 2.7 cm near the camera, then every 2nd, 5th and 12th vertex.
+const CELL=6, STEPS=[1,2,5,12], LIMITS={low:[0,5,12],medium:[2,8,18],high:[5,12,24]};
 const settings=[.021,.024,.095];
 
 function sillRunoff(frames,x,y,z,facing){
@@ -20,7 +23,7 @@ function sillRunoff(frames,x,y,z,facing){
   return wet;
 }
 
-export function buildMasonry(THREE, source, chunk, scans, material, track, isFluid) {
+export function buildMasonry(THREE, source, chunk, scans, material, track, quality) {
   const {position,normal,aMat}=source.attributes,ix=source.index.array;
   const length=Math.min(ix.length,source.drawRange.count);
   const offset=new THREE.Vector3(...chunk.o);
@@ -90,7 +93,7 @@ export function buildMasonry(THREE, source, chunk, scans, material, track, isFlu
   let n=0,t=0;
   const sections=[];
   for(const {A,across,up,facing,cols,rows,corners,id} of patches){
-    sections.push({start:n,cols,rows});
+    sections.push({start:n,cols,rows,A,across,up});
     const [a,b,c,d]=corners;
     for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
       const u=i/cols,v=j/rows;
@@ -118,40 +121,41 @@ export function buildMasonry(THREE, source, chunk, scans, material, track, isFlu
   g.setAttribute('position',new THREE.BufferAttribute(coords,3));
   g.setAttribute('aStreet',new THREE.BufferAttribute(street,4));
   g.setIndex(new THREE.BufferAttribute(triangles,1));
-  g.computeVertexNormals();g.computeBoundingSphere();
-  // All levels share normals, UVs and vertex data. Keep boundary positions exact.
-  const levels=[{start:0,count:indices}];
-  const coarse=[];
-  for(const step of isFluid?[2,5,12]:[]){
-    const start=coarse.length;
-    for(const {start:base,cols,rows} of sections){
-      for(let y=0;y<rows;y+=step){
-        const row=base+y*(cols+1),next=base+Math.min(y+step,rows)*(cols+1);
-        for(let x=0;x<cols;x+=step){
-          const right=Math.min(x+step,cols);
-          coarse.push(row+x,row+right,next+right,row+x,next+right,next+x);
+  g.computeVertexNormals();
+  // All levels share normals, UVs and vertex data. Patch borders are never displaced, so levels meet exactly.
+  const cells=new Map();
+  for(const section of sections){
+    const {A,across,up}=section;
+    const key=[A.x+across.x*.5,A.y+up.y*.5,A.z+across.z*.5].map(v=>Math.floor(v/CELL)).join();
+    let cell=cells.get(key);
+    if(!cell)cells.set(key,cell={sections:[],box:new THREE.Box3()});
+    cell.sections.push(section);
+    for(const p of [A,A.clone().add(across),A.clone().add(up),A.clone().add(across).add(up)])cell.box.expandByPoint(p);
+  }
+  const index=[];
+  for(const cell of cells.values()){
+    cell.box.expandByScalar(.03);
+    cell.ranges=STEPS.map(step=>{
+      const start=index.length;
+      for(const {start:base,cols,rows} of cell.sections){
+        for(let y=0;y<rows;y+=step){
+          const row=base+y*(cols+1),next=base+Math.min(y+step,rows)*(cols+1);
+          for(let x=0;x<cols;x+=step){
+            const right=Math.min(x+step,cols);
+            index.push(row+x,row+right,next+right,row+x,next+right,next+x);
+          }
         }
       }
-    }
-    levels.push({start:indices+start,count:coarse.length-start});
+      return {start,count:index.length-start};
+    });
   }
-  const index=isFluid?new Uint32Array(indices+coarse.length):triangles;
-  if(isFluid){index.set(triangles);index.set(coarse,indices);}
-  g.setIndex(new THREE.BufferAttribute(index,1));
-  g.setDrawRange(0,indices);
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(index),1));
   for(const attr of [...Object.values(g.attributes),g.index])attr.onUpload(function(){this.array=null;});
-  const mesh=new THREE.Mesh(g,material);
-  if(isFluid)g.computeBoundingBox();
-  function selectDetail(camera){
-    const distance=g.boundingBox.distanceToPoint(camera.position);
-    const level=levels[distance<12?1:distance<24?2:3];
-    g.setDrawRange(level.start,level.count);
+  for(const {box,ranges} of cells.values()){
+    const mesh=cellMesh(THREE,g,material,box,ranges,LIMITS[quality],2);
+    mesh.name='Alvenaria '+chunk.z;
+    group.add(mesh);
   }
-  if(isFluid)mesh.onBeforeRender=(_renderer,_scene,camera)=>selectDetail(camera);
-  if(isFluid)mesh.onBeforeShadow=()=>g.setDrawRange(levels[2].start,levels[2].count);
-  mesh.name='Alvenaria '+chunk.z;
-  mesh.castShadow=mesh.receiveShadow=true;
-  group.add(mesh);
   return group;
 }
 

@@ -27,15 +27,14 @@ async function loadModule(name, ctx) {
 async function boot() {
   const canvas = $('view');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-  const quality = pickQuality(renderer.getContext(), param('q'));
+  const { quality, auto: autoQuality } = pickQuality(renderer.getContext(), param('q'));
   const resolution=createResolution(renderer,quality);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(78, innerWidth / innerHeight, 0.05, 1500);
   camera.rotation.order = 'YXZ'; scene.add(camera);
   const bar = $('bar'), base = new URL('../../assets/', import.meta.url).href;
   let shownP = 0; const assets = createAssets(base, renderer, (d, n) => { shownP = Math.max(shownP, 0.9 * d / Math.max(n, 6)); bar.style.transform = `scaleX(${shownP})`; });
-  const isFluid = quality === 'high' && flag('fluido');
-  const ctx = { resolution, isFluid, THREE, scene, camera, renderer, quality, events, assetBase: base, assets, world: null };
+  const ctx = { autoQuality, THREE, scene, camera, renderer, quality, events, assetBase: base, assets, world: null };
 
   const w = await loadModule('world', ctx); const world = (ctx.world = w.api);
   const bike = new Bike(world, events), race = new Race(world, bike, events);
@@ -98,18 +97,7 @@ async function boot() {
   const resize = () => {
     resolution.resize();
     lens.resize(canvas.width,canvas.height);
-    const status=document.getElementById('render-size');
-    if(status)status.textContent=ctx.renderSize();
     if(paused)present(0);
-  };
-  ctx.renderSize=()=>{
-    const size=lens.stats;
-    return (size?.renderWidth??canvas.width)+' × '+(size?.renderHeight??canvas.height)+' px';
-  };
-  ctx.selectResolution=value=>{
-    resolution.select(value);
-    perf.setAuto(!resolution.fixed);
-    resize();
   };
   addEventListener('resize', resize); resize();
 
